@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 06 · EDOs — MAP3122</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">MAP 3122</a></div>
+    <div class="brand-sub">Cálculo Numérico<br>Escola Politécnica da USP<br>Prof. Lucas Franceschini</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Módulo 06 · EDOs</span>
+      </div>
+      <div class="tabs">
+        <a href="#pvi">O PVI</a>
+        <a href="#euler">Euler</a>
+        <a href="#implicito">Implícito</a>
+        <a href="#rk">Runge-Kutta</a>
+        <a href="#ordem">Erro e ordem</a>
+        <a href="#estabilidade">Estabilidade</a>
+        <a href="#sistemas">Sistemas</a>
+        <a href="#t6-2026">Provinha 2026</a>
+        <a href="#t6-2025">Provinha 2025</a>
+        <a href="#ep">No EP</a>
+      </div>
+    </nav>
+
+    <header class="hero solo">
+      <div class="hero-text">
+        <div class="eyebrow">Módulo 06 · tópico 6 da lista · provinha 6</div>
+        <h1><span class="tone-a">Precisão é uma coisa.</span> <span class="tone-b">Estabilidade é outra — e é a que reprova.</span></h1>
+        <p class="hero-sub">Euler explícito e implícito têm a <em>mesma</em> ordem de convergência, 1. Ainda assim, com passo grande um deles produz uma solução que explode e o outro não. Essa diferença — estabilidade absoluta — é o conceito central do módulo e a pergunta que fechou a provinha nos dois anos. É também a razão pela qual métodos implícitos, apesar de caros por passo, dominam problemas rígidos.</p>
+        <div class="hero-meta">
+          <span><b>Provinha</b>6 de 6 · 50 min · 1 questão</span>
+          <span><b>Caiu em</b>30/jun/2025 e 24/jun/2026</span>
+          <span><b>Padrão</b>verificar solução → iterar → estabilidade</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================ -->
+      <section class="panel" id="pvi">
+        <div class="eyebrow">O problema</div>
+        <h2>Problema de valor inicial</h2>
+        <div class="eq-block">
+          \[ \begin{cases} y'(t)=f\bigl(t,y(t)\bigr), & t_0\le t\le t_f\\ y(t_0)=y_0 \end{cases} \]
+        </div>
+        <div class="src-block src-prof">
+          <span class="src-kicker">Existência e unicidade (Picard-Lindelöf)</span>
+          <p>Se \(f\) é contínua numa faixa \(D=[t_0,t_f]\times\mathbb{R}\) e <b>Lipschitz em \(y\)</b>, isto é, existe \(L>0\) com</p>
+          <div class="eq-block">\[ |f(t,y_1)-f(t,y_2)|\le L\,|y_1-y_2| \quad\text{para todo }(t,y_1),(t,y_2)\in D, \]</div>
+          <p>então o PVI tem solução única em \([t_0,t_f]\). Na prática, basta \(\partial f/\partial y\) existir e ser limitada: \(L=\max|\partial f/\partial y|\).</p>
+        </div>
+        <p class="dim">A constante \(L\) reaparece na cota do erro global dos métodos, que cresce como \(e^{L(t-t_0)}\) — é por isso que problemas com \(L\) grande são difíceis mesmo com passo pequeno.</p>
+
+        <div class="callout">
+          <b>Item (a) das duas provas:</b> "verifique que \(y(t)=\dots\) é solução do PVI". Não há truque — derive a expressão dada, substitua na EDO e confira a condição inicial. Duas linhas, dois pontos e meio. Faça com cuidado, porque a solução exata serve de referência para todos os itens seguintes.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="euler">
+        <div class="eyebrow">Método 1</div>
+        <h2>Euler explícito</h2>
+        <p>Trunque a série de Taylor no termo linear, ou integre a EDO em \([t_i,t_{i+1}]\) aproximando \(f\) pelo valor na extremidade esquerda:</p>
+        <div class="eq-block">
+          \[ y(t_{i+1})=y(t_i)+\int_{t_i}^{t_{i+1}}\!\!f\bigl(t,y(t)\bigr)dt
+             \;\approx\; y_i+h\,f(t_i,y_i) \]
+          \[ \boxed{\,y_{i+1}=y_i+h\,f(t_i,y_i)\,} \]
+        </div>
+        <p>Geometricamente: siga a reta tangente ao campo de direções por um passo \(h\). É <b>explícito</b> — o lado direito só usa coisas já conhecidas, então cada passo é uma avaliação de \(f\) e nada mais.</p>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="implicito">
+        <div class="eyebrow">Método 2</div>
+        <h2>Euler implícito e o método do trapézio</h2>
+        <p>Aproxime \(f\) pela extremidade <b>direita</b> do intervalo:</p>
+        <div class="eq-block">\[ \boxed{\,y_{i+1}=y_i+h\,f(t_{i+1},y_{i+1})\,} \]</div>
+        <p>Agora \(y_{i+1}\) aparece dos dois lados: cada passo é uma <b>equação</b> a resolver — pelos métodos do módulo 01, aliás. Quando \(f\) é linear em \(y\), como nas duas provinhas, a equação se resolve na mão:</p>
+        <div class="eq-block">
+          \[ f(t,y)=a(t)\,y+b(t)\;\Longrightarrow\;
+             y_{i+1}=\frac{y_i+h\,b(t_{i+1})}{1-h\,a(t_{i+1})} \]
+        </div>
+        <p>Média dos dois dá o <b>método do trapézio</b> (ou Crank-Nicolson), implícito e de ordem 2:</p>
+        <div class="eq-block">
+          \[ y_{i+1}=y_i+\frac{h}{2}\Bigl[f(t_i,y_i)+f(t_{i+1},y_{i+1})\Bigr] \]
+        </div>
+        <div class="callout warn">
+          <b>Por que pagar por um método implícito:</b> ele custa mais por passo (uma equação não linear a cada iteração), mas permite passos muito maiores sem instabilidade. Em problemas rígidos essa troca compensa por ordens de grandeza. É todo o argumento do bloco de estabilidade abaixo.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="rk">
+        <div class="eyebrow">Mais ordem</div>
+        <h2>Runge-Kutta</h2>
+        <p>A ideia: combinar várias avaliações de \(f\) dentro do passo para cancelar mais termos do Taylor, sem calcular derivadas de \(f\).</p>
+
+        <h3>Família de 2ª ordem</h3>
+        <p>O método que apareceu em T6-2025, explícito no enunciado, é o de Heun:</p>
+        <div class="eq-block">
+          \[ k_1=f(t_i,y_i),\qquad k_2=f(t_i+h,\;y_i+h\,k_1),\qquad
+             y_{i+1}=y_i+\frac{h}{2}\bigl[k_1+k_2\bigr] \]
+        </div>
+        <p class="dim">É o método do trapézio com o \(y_{i+1}\) do lado direito substituído pela previsão de Euler — "previsor-corretor". Fica explícito e mantém ordem 2. Variantes conhecidas: ponto médio (\(k_2\) avaliado em \(t_i+h/2\)) e Ralston (\(3h/4\)).</p>
+
+        <h3>RK4 clássico</h3>
+        <div class="eq-block">
+          \[ \begin{aligned}
+             k_1&=f(t_i,\,y_i) & k_2&=f\bigl(t_i+\tfrac h2,\;y_i+\tfrac h2 k_1\bigr)\\
+             k_3&=f\bigl(t_i+\tfrac h2,\;y_i+\tfrac h2 k_2\bigr) & k_4&=f\bigl(t_i+h,\;y_i+h k_3\bigr)
+             \end{aligned} \]
+          \[ y_{i+1}=y_i+\frac{h}{6}\bigl[k_1+2k_2+2k_3+k_4\bigr] \]
+        </div>
+        <p class="dim">Quatro avaliações de \(f\) por passo, ordem 4. É o padrão para problemas não rígidos — e os pesos \(1,2,2,1\) não são coincidência: são os de Simpson do módulo 05.</p>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="ordem">
+        <div class="eyebrow">Precisão</div>
+        <h2>Erro local, erro global e ordem</h2>
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">Erro local de truncamento</span>
+            <p>O erro de <b>um</b> passo, partindo do valor exato. Para Euler, Taylor dá</p>
+            <div class="eq-block">\[ \tau_{i}=\frac{h^2}{2}y''(\eta)=O(h^2) \]</div>
+          </div>
+          <div class="card">
+            <span class="tag">Erro global</span>
+            <p>O acumulado em \(t_f\), após \(n=(t_f-t_0)/h\) passos. Perde-se uma ordem:</p>
+            <div class="eq-block">\[ |y(t_n)-y_n|\le\frac{M}{2L}\bigl(e^{L(t_n-t_0)}-1\bigr)h=O(h) \]</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+        <table class="ntable">
+          <thead><tr><th>Método</th><th>Erro local</th><th>Ordem (global)</th><th>Avaliações de \(f\)/passo</th><th>Implícito?</th></tr></thead>
+          <tbody>
+            <tr><td class="txt">Euler explícito</td><td>\(O(h^2)\)</td><td>1</td><td>1</td><td class="txt">não</td></tr>
+            <tr><td class="txt">Euler implícito</td><td>\(O(h^2)\)</td><td>1</td><td class="txt">1 + resolver equação</td><td class="txt"><span class="good">sim</span></td></tr>
+            <tr><td class="txt">Heun / RK2</td><td>\(O(h^3)\)</td><td>2</td><td>2</td><td class="txt">não</td></tr>
+            <tr><td class="txt">Trapézio</td><td>\(O(h^3)\)</td><td>2</td><td class="txt">1 + resolver equação</td><td class="txt"><span class="good">sim</span></td></tr>
+            <tr class="hl"><td class="txt">RK4</td><td>\(O(h^5)\)</td><td>4</td><td>4</td><td class="txt">não</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <b>Como medir a ordem no EP:</b> igual ao módulo 05. Rode com \(h\) e \(h/2\), compare os erros em \(t_f\): a razão tende a \(2^p\). Para Euler, 2; para RK2, 4; para RK4, 16.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="estabilidade">
+        <div class="eyebrow">O conceito do módulo</div>
+        <h2>Estabilidade absoluta</h2>
+        <p>A pergunta não é "o erro é pequeno?", e sim "o erro <b>cresce</b> de passo em passo?". Testa-se na equação-modelo</p>
+        <div class="eq-block">\[ y'=\lambda y,\qquad \mathrm{Re}\,\lambda<0,\qquad y(t)=y_0e^{\lambda t}\to0 \]</div>
+        <p>Um método é <b>absolutamente estável</b> para um dado \(h\) se a sua sequência numérica também tende a zero. Aplicando cada método à equação-modelo sai um <b>fator de amplificação</b> \(R(h\lambda)\) com \(y_{i+1}=R\,y_i\), e a condição é \(|R|\le1\):</p>
+
+        <div class="table-wrap">
+        <table class="ntable">
+          <thead><tr><th>Método</th><th>\(R(z)\), \(z=h\lambda\)</th><th>Condição \(|R|\le1\)</th><th>\(\lambda<0\) real</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="txt">Euler explícito</td><td>\(1+z\)</td><td class="txt">\(|1+z|\le1\): disco de raio 1 centrado em \(-1\)</td>
+              <td class="txt"><span class="bad">\(0<h\le\dfrac{2}{|\lambda|}\)</span></td>
+            </tr>
+            <tr class="hl">
+              <td class="txt">Euler implícito</td><td>\(\dfrac{1}{1-z}\)</td><td class="txt">tudo fora do disco de raio 1 centrado em \(+1\)</td>
+              <td class="txt"><span class="good">qualquer \(h>0\)</span></td>
+            </tr>
+            <tr>
+              <td class="txt">Trapézio</td><td>\(\dfrac{1+z/2}{1-z/2}\)</td><td class="txt">todo o semiplano \(\mathrm{Re}\,z<0\)</td>
+              <td class="txt"><span class="good">qualquer \(h>0\)</span></td>
+            </tr>
+            <tr>
+              <td class="txt">RK4</td><td>\(1+z+\frac{z^2}{2}+\frac{z^3}{6}+\frac{z^4}{24}\)</td><td class="txt">região limitada</td>
+              <td class="txt"><span class="bad">\(h\lesssim\dfrac{2{,}785}{|\lambda|}\)</span></td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+
+        <p>Métodos cuja região de estabilidade contém <b>todo</b> o semiplano \(\mathrm{Re}\,z<0\) — como Euler implícito e o trapézio — são chamados <b>A-estáveis</b>. Nenhum método explícito é A-estável.</p>
+
+        <div class="callout trap">
+          <b>Estável não quer dizer fiel.</b> Para \(y'=-3y\), \(h=1/2\) dá \(R=1-3(0{,}5)=-0{,}5\): \(|R|<1\), então a solução numérica <b>decai</b> — mas com o sinal alternando a cada passo, enquanto a solução verdadeira é positiva e monótona. Para reproduzir a monotonicidade é preciso \(R>0\), ou seja \(0<h<1/|\lambda|\). A prova de 2026 explora exatamente essa distinção.
+        </div>
+
+        <h3>Rigidez</h3>
+        <p>Um problema é <b>rígido</b> quando tem escalas de tempo muito diferentes — autovalores com \(|\lambda|\) variando por ordens de grandeza. O passo de um método explícito fica refém do \(\lambda\) mais negativo (estabilidade), mesmo que a solução de interesse varie devagar (precisão). Resultado: milhares de passos minúsculos para integrar algo liso. A resposta é um método implícito, onde a restrição de estabilidade simplesmente não existe e \(h\) é escolhido só por precisão.</p>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="sistemas">
+        <div class="eyebrow">Na prática</div>
+        <h2>Sistemas e equações de ordem superior</h2>
+        <p>Tudo acima vale, sem mudar uma letra, para \(\mathbf y\in\mathbb{R}^n\). E toda EDO de ordem \(n\) vira um sistema de \(n\) equações de 1ª ordem, com as derivadas como novas variáveis:</p>
+        <div class="eq-block">
+          \[ y''+a y'+b y=g(t)
+             \;\;\xrightarrow{\;u_1=y,\;u_2=y'\;}\;\;
+             \begin{cases}u_1'=u_2\\ u_2'=g(t)-a\,u_2-b\,u_1\end{cases} \]
+        </div>
+        <p class="dim">A condição de estabilidade passa a envolver os <b>autovalores</b> da matriz jacobiana \(\partial \mathbf f/\partial\mathbf y\): é preciso que \(h\lambda_j\) esteja na região de estabilidade para <em>todo</em> \(j\). O \(\lambda\) de maior módulo manda no passo — é a definição operacional de rigidez.</p>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="t6-2026" style="border-left:3px solid var(--amber)">
+        <div class="eyebrow">Provinha resolvida</div>
+        <h2>Provinha 6 · 24 de junho de 2026</h2>
+        <p>Uma partícula de massa unitária sob atrito viscoso \(\lambda>0\) e força externa \(ce^{-\mu t}\), com velocidade inicial \(v_0\).</p>
+        <div class="given-box">
+          <span><b>PVI:</b> \(v'=f(t,v)=-\lambda v+ce^{-\mu t}\), \(v(0)=v_0\), \(0\le t\le1\)</span>
+        </div>
+
+        <div class="q-card" style="margin-top:1.4rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">itens a e b · 1,5 + 1,5 ponto</span>Verifique que, para \(\lambda\neq\mu\), \(v(t)=v_0e^{-\lambda t}+\frac{c}{\lambda-\mu}\bigl(e^{-\mu t}-e^{-\lambda t}\bigr)\); e que, se \(c=0\), a solução é estritamente decrescente em módulo.</span>
+            <span class="q-prova">T6 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">a</span>
+              <div class="step-body">
+                <div class="step-title">Derivar e substituir</div>
+                <div class="eq-block">
+                  \[ v'(t)=-\lambda v_0e^{-\lambda t}+\frac{c}{\lambda-\mu}\bigl(-\mu e^{-\mu t}+\lambda e^{-\lambda t}\bigr) \]
+                </div>
+                <p>Do outro lado:</p>
+                <div class="eq-block">
+                  \[ -\lambda v+ce^{-\mu t}
+                     =-\lambda v_0e^{-\lambda t}-\frac{\lambda c}{\lambda-\mu}\bigl(e^{-\mu t}-e^{-\lambda t}\bigr)+ce^{-\mu t} \]
+                </div>
+                <p>Agrupando os termos em \(e^{-\mu t}\) do lado direito:</p>
+                <div class="eq-block">
+                  \[ c\left(1-\frac{\lambda}{\lambda-\mu}\right)e^{-\mu t}
+                     =c\cdot\frac{\lambda-\mu-\lambda}{\lambda-\mu}e^{-\mu t}
+                     =\frac{-\mu c}{\lambda-\mu}e^{-\mu t} \]
+                </div>
+                <p>e o termo em \(e^{-\lambda t}\) fica \(\frac{\lambda c}{\lambda-\mu}e^{-\lambda t}\). Os dois lados coincidem. ✓ &nbsp;Condição inicial: \(v(0)=v_0+\frac{c}{\lambda-\mu}(1-1)=v_0\) ✓</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">b</span>
+              <div class="step-body">
+                <div class="step-title">Caso não forçado</div>
+                <p>Com \(c=0\), \(v(t)=v_0e^{-\lambda t}\), logo para todo \(h>0\):</p>
+                <div class="eq-block">
+                  \[ \frac{|v(t+h)|}{|v(t)|}=\frac{|v_0|e^{-\lambda(t+h)}}{|v_0|e^{-\lambda t}}=e^{-\lambda h}<1
+                     \quad\text{pois }\lambda>0,\ h>0 \]
+                </div>
+                <p class="dim">Essa desigualdade (1) é o padrão que os métodos numéricos dos próximos itens têm de reproduzir.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">itens c e d · 2 + 2 pontos</span>Com \(c=0\), \(v_0=1\), \(\lambda=3\): resolva por Euler explícito e implícito, para \(h=1/2\) e \(h=1\).</span>
+            <span class="q-prova">T6 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">c</span>
+              <div class="step-body">
+                <div class="step-title">Euler explícito: \(v_{i+1}=v_i+h(-3v_i)=(1-3h)\,v_i\)</div>
+                <div class="table-wrap">
+                <table class="ntable">
+                  <thead><tr><th>\(h\)</th><th>fator \(1-3h\)</th><th>\(v(0{,}5)\)</th><th>\(v(1)\)</th><th>exato \(e^{-3}\)</th></tr></thead>
+                  <tbody>
+                    <tr><td>1/2</td><td>−0,5</td><td class="bad">−0,5</td><td>0,25</td><td>0,049787</td></tr>
+                    <tr><td>1</td><td>−2</td><td>—</td><td class="bad">−2</td><td>0,049787</td></tr>
+                  </tbody>
+                </table>
+                </div>
+                <p>Com \(h=1/2\): \(v_1=(-0{,}5)(1)=-0{,}5\) e \(v_2=(-0{,}5)(-0{,}5)=0{,}25\).<br>
+                   Com \(h=1\): um único passo, \(v_1=(-2)(1)=-2\).</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">d</span>
+              <div class="step-body">
+                <div class="step-title">Euler implícito: \(v_{i+1}=v_i-3h\,v_{i+1}\Rightarrow v_{i+1}=\dfrac{v_i}{1+3h}\)</div>
+                <div class="table-wrap">
+                <table class="ntable">
+                  <thead><tr><th>\(h\)</th><th>fator \(\frac{1}{1+3h}\)</th><th>\(v(0{,}5)\)</th><th>\(v(1)\)</th><th>exato \(e^{-3}\)</th></tr></thead>
+                  <tbody>
+                    <tr><td>1/2</td><td>0,4</td><td class="good">0,4</td><td class="good">0,16</td><td>0,049787</td></tr>
+                    <tr><td>1</td><td>0,25</td><td>—</td><td class="good">0,25</td><td>0,049787</td></tr>
+                  </tbody>
+                </table>
+                </div>
+                <p class="dim">Nenhum dos quatro valores é <em>preciso</em> — o passo é enorme para ordem 1. Mas os do implícito são positivos e decrescentes, como a solução verdadeira; os do explícito, não.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">itens e e f · 1,5 + 1,5 ponto</span>Qual a condição sobre \(h\) para que cada método satisfaça (1)? O resultado é consistente com (b) e (c)?</span>
+            <span class="q-prova">T6 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">e</span>
+              <div class="step-body">
+                <div class="step-title">As duas condições</div>
+                <p><b>Euler explícito:</b> \(v_{i+1}=(1-\lambda h)v_i\), logo</p>
+                <div class="eq-block">
+                  \[ \frac{|v_{i+1}|}{|v_i|}=|1-\lambda h|<1
+                     \;\Longleftrightarrow\; -1<1-\lambda h<1
+                     \;\Longleftrightarrow\; 0<h<\frac{2}{\lambda} \]
+                </div>
+                <p><b>Euler implícito:</b> \(v_{i+1}=\dfrac{v_i}{1+\lambda h}\), logo</p>
+                <div class="eq-block">
+                  \[ \frac{|v_{i+1}|}{|v_i|}=\frac{1}{|1+\lambda h|}=\frac{1}{1+\lambda h}<1
+                     \quad\text{para todo }h>0 \quad(\lambda>0) \]
+                </div>
+                <p>O implícito é <b>incondicionalmente estável</b> (A-estável): não há restrição sobre \(h\).</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">f</span>
+              <div class="step-body">
+                <div class="step-title">Consistência com os itens anteriores</div>
+                <p>Com \(\lambda=3\), o limite é \(h<2/3\approx0{,}667\):</p>
+                <div class="table-wrap">
+                <table class="ntable">
+                  <thead><tr><th>método</th><th>\(h\)</th><th>satisfaz (1)?</th><th>o que se viu em (c)/(d)</th></tr></thead>
+                  <tbody>
+                    <tr><td class="txt">explícito</td><td>1/2 &lt; 2/3</td><td class="good">sim</td><td class="txt">\(1\to-0{,}5\to0{,}25\): módulo cai pela metade ✓</td></tr>
+                    <tr><td class="txt">explícito</td><td>1 &gt; 2/3</td><td class="bad">não</td><td class="txt">\(1\to-2\): módulo <b>dobra</b>, contradiz (1) ✓</td></tr>
+                    <tr><td class="txt">implícito</td><td>1/2</td><td class="good">sim</td><td class="txt">\(1\to0{,}4\to0{,}16\) ✓</td></tr>
+                    <tr><td class="txt">implícito</td><td>1</td><td class="good">sim</td><td class="txt">\(1\to0{,}25\) ✓</td></tr>
+                  </tbody>
+                </table>
+                </div>
+                <p><b>Sim, é inteiramente consistente.</b> O único caso que viola (1) é exatamente o único com \(h>2/\lambda\).</p>
+              </div>
+            </div>
+            <div class="q-idea"><b>O comentário que separa 1,5 de 0,75:</b> com \(h=1/2\) o Euler explícito satisfaz (1), mas <em>alterna de sinal</em> — a solução verdadeira é positiva e monótona, e a numérica não é. Satisfazer (1) garante que o módulo decai, não que o comportamento qualitativo seja reproduzido. Para \(1-\lambda h>0\), isto é \(h<1/\lambda=1/3\), o decaimento também seria monótono. O implícito dá positividade e monotonicidade para <b>qualquer</b> \(h\).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="t6-2025" style="border-left:3px solid var(--amber)">
+        <div class="eyebrow">Provinha resolvida</div>
+        <h2>Provinha 6 · 30 de junho de 2025</h2>
+        <div class="given-box">
+          <span><b>PVI:</b> \(y'=f(t,y)=-\dfrac{2ty}{1+t^2}\), \(y(0)=1\), \(t\in[0,1]\)</span>
+          <span><b>Solução:</b> \(y(t)=\dfrac{1}{1+t^2}\)</span>
+        </div>
+
+        <div class="q-card" style="margin-top:1.4rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">itens a e b · 2,5 + 2,5 pontos</span>Verifique a solução; aproxime \(y(1)\) por Euler explícito e implícito com \(h=0{,}5\).</span>
+            <span class="q-prova">T6 · 2025</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">a</span>
+              <div class="step-body">
+                <div class="step-title">Verificação</div>
+                <div class="eq-block">
+                  \[ y(t)=(1+t^2)^{-1}\;\Longrightarrow\;y'(t)=-\frac{2t}{(1+t^2)^2} \]
+                  \[ f\bigl(t,y(t)\bigr)=-\frac{2t}{1+t^2}\cdot\frac{1}{1+t^2}=-\frac{2t}{(1+t^2)^2}=y'(t)\;\checkmark \]
+                </div>
+                <p>E \(y(0)=1/(1+0)=1\) ✓</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">b</span>
+              <div class="step-body">
+                <div class="step-title">Euler explícito, \(h=0{,}5\), dois passos</div>
+                <div class="eq-block">
+                  \[ f(0,1)=-\frac{2(0)(1)}{1}=0 \;\Longrightarrow\; y_1=1+0{,}5(0)=1 \quad (t=0{,}5) \]
+                  \[ f(0{,}5;\,1)=-\frac{2(0{,}5)(1)}{1{,}25}=-0{,}8 \;\Longrightarrow\; y_2=1+0{,}5(-0{,}8)=0{,}6 \quad (t=1) \]
+                </div>
+                <div class="step-title" style="margin-top:1rem">Euler implícito</div>
+                <p>Como \(f\) é linear em \(y\), isole:</p>
+                <div class="eq-block">
+                  \[ y_{i+1}=y_i-h\frac{2t_{i+1}y_{i+1}}{1+t_{i+1}^2}
+                     \;\Longrightarrow\;
+                     y_{i+1}=\frac{y_i}{1+\dfrac{2h\,t_{i+1}}{1+t_{i+1}^2}} \]
+                </div>
+                <div class="eq-block">
+                  \[ t_1=0{,}5:\;\;y_1=\frac{1}{1+\frac{2(0{,}5)(0{,}5)}{1{,}25}}=\frac{1}{1{,}4}=0{,}7142857 \]
+                  \[ t_2=1:\;\;y_2=\frac{0{,}7142857}{1+\frac{2(0{,}5)(1)}{2}}=\frac{0{,}7142857}{1{,}5}=0{,}4761905 \]
+                </div>
+                <div class="table-wrap">
+                <table class="ntable">
+                  <thead><tr><th>método</th><th>\(y(0{,}5)\)</th><th>\(y(1)\)</th><th>erro em \(t=1\)</th></tr></thead>
+                  <tbody>
+                    <tr><td class="txt">Euler explícito</td><td>1,0000000</td><td>0,6000000</td><td>0,100000</td></tr>
+                    <tr><td class="txt">Euler implícito</td><td>0,7142857</td><td>0,4761905</td><td class="good">0,023810</td></tr>
+                    <tr class="hl"><td class="txt">exato \(1/(1+t^2)\)</td><td>0,8000000</td><td>0,5000000</td><td>—</td></tr>
+                  </tbody>
+                </table>
+                </div>
+                <p class="dim">Os dois erram para lados opostos — o explícito por cima, o implícito por baixo. É típico: o explícito usa a inclinação do início do passo (aqui, nula no primeiro passo) e o implícito, a do fim.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item c · 2,5 pontos</span>Aproxime \(y(1)\) com \(h=1\) pelo método de 2ª ordem \(k_1=f(t_i,y_i)\), \(k_2=f(t_i+h,y_i+hk_1)\), \(y_{i+1}=y_i+\frac h2[k_1+k_2]\).</span>
+            <span class="q-prova">T6 · 2025</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <p>Com \(h=1\), basta um passo a partir de \(t_0=0\), \(y_0=1\):</p>
+            <div class="eq-block">
+              \[ k_1=f(0,\,1)=0 \]
+              \[ k_2=f\bigl(0+1,\;1+1\cdot0\bigr)=f(1,1)=-\frac{2(1)(1)}{1+1}=-1 \]
+              \[ y_1=1+\frac{1}{2}\bigl[0+(-1)\bigr]=0{,}5 \]
+            </div>
+            <div class="final-answer">\(y(1)\approx0{,}5\) — exatamente o valor correto</div>
+            <div class="q-idea"><b>Um único passo de RK2 bateu o valor exato</b>, enquanto dois passos de Euler com metade do tamanho erraram por 0,1 e 0,024. Parte disso é a ordem 2; parte é sorte, porque com \(h=1\) os termos de erro se cancelaram neste problema específico. Vale escrever na prova que é coincidência numérica, não uma propriedade do método — RK2 não é exato para esta EDO.</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item d · 2,5 pontos</span>Para \(y'=-5y\), \(y(0)=y_0\): como escolher \(h\) para que Euler explícito seja absolutamente estável? E o implícito?</span>
+            <span class="q-prova">T6 · 2025</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <div class="step-title">Euler explícito</div>
+                <div class="eq-block">
+                  \[ y_{i+1}=y_i+h(-5y_i)=(1-5h)y_i \;\Longrightarrow\; y_n=(1-5h)^n y_0 \]
+                  \[ |1-5h|\le1 \;\Longleftrightarrow\; -1\le1-5h\le1 \;\Longleftrightarrow\; 0\le h\le\frac{2}{5}=0{,}4 \]
+                </div>
+                <p>É a condição geral \(h\le2/|\lambda|\) com \(\lambda=-5\).</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <div class="step-title">Euler implícito</div>
+                <div class="eq-block">
+                  \[ y_{i+1}=y_i+h(-5y_{i+1}) \;\Longrightarrow\; y_{i+1}=\frac{y_i}{1+5h}
+                     \;\Longrightarrow\; y_n=\frac{y_0}{(1+5h)^n} \]
+                  \[ \left|\frac{1}{1+5h}\right|<1\quad\text{para todo }h>0 \]
+                </div>
+                <p>Nenhuma restrição: o método é A-estável.</p>
+              </div>
+            </div>
+            <div class="final-answer">
+              Explícito: \(0<h\le0{,}4\). &nbsp;·&nbsp; Implícito: qualquer \(h>0\).
+            </div>
+            <div class="q-idea"><b>Para contextualizar em uma linha:</b> se este \(-5y\) fosse um termo rápido ao lado de outro com \(\lambda=-0{,}01\), o explícito continuaria preso a \(h\le0{,}4\) para integrar até \(t=1000\) — 2500 passos — mesmo que a solução de interesse variasse devagar. É o problema rígido, e a razão pela qual Euler implícito existe.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="ep">
+        <div class="eyebrow">No EP</div>
+        <h2>As rotinas em Python</h2>
+        <div class="pyblock"><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> <span class="fn">euler</span>(f, t0, tf, y0, h):
+    t = np.arange(t0, tf + h/<span class="nu">2</span>, h); y = np.zeros((<span class="fn">len</span>(t),) + np.shape(y0))
+    y[<span class="nu">0</span>] = y0
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(t)-<span class="nu">1</span>):
+        y[i+<span class="nu">1</span>] = y[i] + h*f(t[i], y[i])
+    <span class="kw">return</span> t, y
+
+<span class="kw">def</span> <span class="fn">euler_implicito</span>(f, t0, tf, y0, h, tol=<span class="nu">1e-12</span>):
+    <span class="st">"""Cada passo e uma equacao: resolve por ponto fixo (modulo 01)."""</span>
+    t = np.arange(t0, tf + h/<span class="nu">2</span>, h); y = np.zeros((<span class="fn">len</span>(t),) + np.shape(y0))
+    y[<span class="nu">0</span>] = y0
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(t)-<span class="nu">1</span>):
+        z = y[i] + h*f(t[i], y[i])               <span class="cm"># chute: um passo explicito</span>
+        <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="nu">50</span>):
+            z_novo = y[i] + h*f(t[i+<span class="nu">1</span>], z)
+            <span class="kw">if</span> np.<span class="fn">max</span>(np.<span class="fn">abs</span>(z_novo - z)) &lt; tol: <span class="kw">break</span>
+            z = z_novo
+        y[i+<span class="nu">1</span>] = z
+    <span class="kw">return</span> t, y
+
+<span class="kw">def</span> <span class="fn">rk4</span>(f, t0, tf, y0, h):
+    t = np.arange(t0, tf + h/<span class="nu">2</span>, h); y = np.zeros((<span class="fn">len</span>(t),) + np.shape(y0))
+    y[<span class="nu">0</span>] = y0
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(t)-<span class="nu">1</span>):
+        k1 = f(t[i],       y[i])
+        k2 = f(t[i] + h/<span class="nu">2</span>, y[i] + h/<span class="nu">2</span>*k1)
+        k3 = f(t[i] + h/<span class="nu">2</span>, y[i] + h/<span class="nu">2</span>*k2)
+        k4 = f(t[i] + h,   y[i] + h*k3)
+        y[i+<span class="nu">1</span>] = y[i] + h/<span class="nu">6</span>*(k1 + <span class="nu">2</span>*k2 + <span class="nu">2</span>*k3 + k4)
+    <span class="kw">return</span> t, y
+</div>
+        <div class="callout">
+          <b>Dois testes que valem por dez:</b> (1) rode o PVI de T6-2025 com \(h=0{,}5\) e confira \(y(1)=0{,}6\) no explícito e \(0{,}4761905\) no implícito; (2) rode \(y'=-5y\), \(y_0=1\), com \(h=0{,}3\) e \(h=0{,}5\) no explícito — o primeiro decai, o segundo oscila com módulo crescente. Esse par de gráficos lado a lado é a figura que o EP de estabilidade sempre pede.
+        </div>
+        <div class="callout warn">
+          <b>Cuidado com <code>np.arange</code> e ponto flutuante:</b> <code>np.arange(0, 1, 0.1)</code> pode não incluir o último ponto por erro de arredondamento. O <code>+ h/2</code> acima resolve; <code>np.linspace(t0, tf, n+1)</code> é ainda mais seguro quando você controla o número de passos.
+        </div>
+      </section>
+
+      <a class="next-module" href="testes.html">
+        <span>
+          <span class="nm-label">Fim dos módulos</span>
+          <span class="nm-title">Todas as 12 provinhas de 2025 e 2026</span>
+        </span>
+        <span class="nm-arrow">→</span>
+      </a>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> enunciado das provinhas T6-2025 e T6-2026</span>
+        <span><i class="k-ext"></i> teoria, deduções e valores numéricos recalculados aqui</span>
+      </div>
+      <p class="foot-note">MAP3122 · Módulo 06 — EDOs</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

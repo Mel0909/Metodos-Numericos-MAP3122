@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAP3122 · Cálculo Numérico — Guia de Estudos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">MAP 3122</a></div>
+    <div class="brand-sub">Cálculo Numérico<br>Escola Politécnica da USP<br>Prof. Lucas Franceschini</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Início</span>
+      </div>
+      <div class="tabs">
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#ordem">Ordem dos tópicos</a>
+        <a href="#cronograma">Cronograma</a>
+        <a href="#modulos">Os 6 módulos</a>
+        <a href="#padrao">O padrão das provinhas</a>
+        <a href="#python">Python &amp; EPs</a>
+        <a href="#erros">Armadilhas</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="hero-text">
+        <div class="eyebrow">MAP3122 · Cálculo Numérico · 2027</div>
+        <h1><span class="tone-a">Seis tópicos, seis provinhas.</span> <span class="tone-b">Um de cada vez.</span></h1>
+        <p class="hero-sub">A matéria se parte em módulos quase independentes: zeros de funções, sistemas lineares, mínimos quadrados, interpolação, integração e EDOs. Cada um dura de 2 a 3 semanas e termina numa provinha de 50 minutos com uma única questão. Não existe P1, P2 e P3 — as questões das provas tradicionais foram diluídas nessas seis. Este guia junta a teoria de cada módulo com <b>todas as 12 provinhas de 2025 e 2026 resolvidas passo a passo</b>.</p>
+        <div class="hero-meta">
+          <span><b>Aulas</b>Ter &amp; Qui · 8h20–10h00</span>
+          <span><b>Nota</b>50% provinhas + 50% EPs</span>
+          <span><b>Provas antigas</b>12 provinhas resolvidas</span>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="widget">
+          <div class="widget-header">
+            <span>ZEROS DE FUNÇÕES — <b id="wFname">ln x + x</b></span>
+            <span id="wIter">k = 0</span>
+          </div>
+          <canvas id="wCanvas"></canvas>
+          <div class="widget-controls" id="wMethods">
+            <button data-method="bissecao" class="active">Bisseção</button>
+            <button data-method="pontofixo">Ponto fixo</button>
+            <button data-method="newton">Newton</button>
+          </div>
+          <div class="widget-controls" id="wFuncs">
+            <button data-func="0" class="active">ln x + x</button>
+            <button data-func="1">1 + sen x − 2x</button>
+            <button data-func="2">x³ − x − 1</button>
+          </div>
+          <div class="widget-controls">
+            <button id="wStep">Iterar ▸</button>
+            <button id="wRun">Até convergir ▸▸</button>
+            <button id="wReset">Zerar</button>
+          </div>
+          <div class="widget-readout" id="wOut"></div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ====================================================== -->
+      <section class="panel" id="como-funciona">
+        <div class="eyebrow">O formato</div>
+        <h2>Como a matéria funciona</h2>
+        <p>O professor usa há alguns anos o mesmo formato na Engenharia Elétrica, e ele se repetiu de forma quase idêntica em 2025 e 2026. Vale confiar nele para planejar o semestre.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">Provinhas</span>
+            <h3>6 provinhas de 50 min</h3>
+            <p>Uma por módulo, a cada 2–3 semanas, no horário normal da aula. <b>Uma única questão</b>, dividida em 4 a 7 itens valendo entre 1 e 3 pontos cada, somando 10. Não há dias separados de P1/P2/P3.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">EPs</span>
+            <h3>Exercícios-programa</h3>
+            <p>Feitos <b>em casa</b> (atividades em sala já foram testadas e não funcionaram). Notebooks em Python com o enunciado e parte do código prontos: você implementa só a parte numérica. Foram 3 para a Elétrica no ano passado — 6 no ano retrasado.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">Dúvidas</span>
+            <h3>Os 30 min que sobram</h3>
+            <p>Como a provinha não ocupa a aula inteira, o professor costuma usar os ~30 minutos restantes desses dias para tirar dúvidas dos EPs. É a janela mais barata de ajuda do semestre.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">O susto</span>
+            <h3>Seis provas não é muito</h3>
+            <p>O próprio professor pediu para a turma não se assustar: cada provinha cobra um assunto só, recém-visto, e o histórico é de notas melhores do que no formato tradicional. O custo é não poder deixar nenhum módulo acumular.</p>
+          </div>
+        </div>
+
+        <div class="grade-bar">
+          <div class="gb-a"><b>50%</b><span>média das 6 provinhas</span></div>
+          <div class="gb-b"><b>50%</b><span>média dos EPs</span></div>
+        </div>
+
+        <div class="callout">
+          <b>Leitura prática:</b> cada provinha vale ~8,3% da nota final e cada EP, com 3 EPs, vale ~16,7%. Um EP mal feito custa o dobro de uma provinha ruim — e o EP você faz em casa, com tempo e com o professor disponível para dúvidas.
+        </div>
+      </section>
+
+      <!-- ====================================================== -->
+      <section class="panel" id="ordem">
+        <div class="eyebrow">Atenção</div>
+        <h2>A ordem da lista não é a ordem das provas</h2>
+        <p>O cronograma aula a aula ainda não está fechado — o professor ainda estava decidindo em que ordem dar os conteúdos. Mas a ordem em que ele <em>listou</em> os tópicos não é a ordem em que eles caíram nas provinhas de 2025 e 2026, que foi a mesma nos dois anos:</p>
+
+        <div class="table-wrap">
+        <table class="ntable">
+          <thead>
+            <tr><th>Tópico</th><th>Nº na lista do professor</th><th>Provinha em 2025</th><th>Provinha em 2026</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="txt">Zeros de funções</td><td>1</td><td>1 · 19/mar</td><td>1 · 11/mar</td></tr>
+            <tr><td class="txt">Sistemas lineares</td><td>2</td><td>2 · 02/abr</td><td>2 · 25/mar</td></tr>
+            <tr class="hl"><td class="txt">Mínimos quadrados</td><td>5</td><td><span class="good">3</span> · 12/mai</td><td><span class="good">3</span> · 27/abr</td></tr>
+            <tr class="hl"><td class="txt">Interpolação polinomial</td><td>3</td><td><span class="bad">4</span> · 28/mai</td><td><span class="bad">4</span> · 27/mai</td></tr>
+            <tr><td class="txt">Integração numérica</td><td>4</td><td>5 · 08/jun</td><td>5 · 08/jun</td></tr>
+            <tr><td class="txt">EDOs</td><td>6</td><td>6 · 30/jun</td><td>6 · 24/jun</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout warn">
+          <b>Por que isso importa:</b> mínimos quadrados veio <b>antes</b> de interpolação nos dois anos. Faz sentido matemático — os dois são "aproximar uma função por um polinômio", e o professor usa produto interno e ortogonalidade em mínimos quadrados, que é a ferramenta mais geral. Se o semestre seguir o mesmo caminho, a terceira provinha será de MMQ, não de interpolação. Confirme com ele na primeira semana: é a única informação do cronograma que muda o que você estuda em abril.
+        </div>
+
+        <p class="dim">Neste guia os módulos estão numerados <b>na ordem observada nas provinhas</b>, porque é a ordem provável de estudo. O número do tópico na lista oficial aparece no cabeçalho de cada módulo.</p>
+      </section>
+
+      <!-- ====================================================== -->
+      <section class="panel" id="cronograma">
+        <div class="eyebrow">Calendário</div>
+        <h2>Cronograma provisório</h2>
+        <p>Só duas datas foram anunciadas com número; o resto é a projeção a partir do ritmo de 2–3 semanas e do que aconteceu em 2025 e 2026. Trate as linhas em cinza como estimativa, não como compromisso.</p>
+
+        <div class="timeline">
+          <div class="tl-row">
+            <span class="tl-date">21/jan</span>
+            <span class="tl-what"><b>Provinha 1</b> — Zeros de funções</span>
+            <span class="tl-tag">data do professor</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">25/fev</span>
+            <span class="tl-what"><b>Provinha 2</b> — Sistemas lineares</span>
+            <span class="tl-tag">data do professor</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date soft">meados de mar</span>
+            <span class="tl-what"><b>Provinha 3</b> — Mínimos quadrados <span style="color:var(--ink-dimmer)">(se repetir 2025/2026)</span></span>
+            <span class="tl-tag">anunciada sem dia</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date soft">abril</span>
+            <span class="tl-what"><b>Provinha 4</b> — Interpolação polinomial</span>
+            <span class="tl-tag">projeção</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date soft">maio</span>
+            <span class="tl-what"><b>Provinha 5</b> — Integração numérica</span>
+            <span class="tl-tag">projeção</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date soft">junho</span>
+            <span class="tl-what"><b>Provinha 6</b> — EDOs</span>
+            <span class="tl-tag">projeção</span>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>Espaçamento observado:</b> em 2026 as provinhas caíram em 11/mar, 25/mar, 27/abr, 27/mai, 08/jun e 24/jun — ou seja, 2 semanas entre a 1ª e a 2ª e depois 3–4 semanas entre as demais. Os intervalos crescem: os módulos finais (integração e EDOs) são os mais longos.
+        </div>
+      </section>
+
+      <!-- ====================================================== -->
+      <section class="panel" id="modulos">
+        <div class="eyebrow">Conteúdo</div>
+        <h2>Os seis módulos</h2>
+        <p>Cada página tem a teoria do módulo, os métodos com as condições de convergência, as armadilhas típicas e as provinhas de 2025 e 2026 daquele tópico resolvidas item a item.</p>
+
+        <div class="mod-grid">
+          <a class="mod-card" href="modulo-01.html">
+            <span class="mod-kicker">MÓDULO 01 · tópico 1 da lista · provinha 1</span>
+            <span class="mod-title">Zeros de funções</span>
+            <span class="mod-desc">Bisseção, ponto fixo e Newton. O módulo mais "teorema": quase todo item pede para <em>justificar</em> a convergência verificando hipóteses, não só iterar.</span>
+            <span class="mod-tags"><span>Bolzano</span><span class="hot">Teorema do ponto fixo</span><span>Newton</span><span>ordem de convergência</span></span>
+          </a>
+          <a class="mod-card" href="modulo-02.html">
+            <span class="mod-kicker">MÓDULO 02 · tópico 2 da lista · provinha 2</span>
+            <span class="mod-title">Sistemas lineares</span>
+            <span class="mod-desc">Eliminação de Gauss com pivotamento, multiplicadores, vetor de permutação, LU, determinante e inversa coluna a coluna.</span>
+            <span class="mod-tags"><span>pivotamento</span><span class="hot">vetor p</span><span>LU</span><span>det via U</span><span>algarismos significativos</span></span>
+          </a>
+          <a class="mod-card" href="modulo-03.html">
+            <span class="mod-kicker">MÓDULO 03 · tópico 5 da lista · provinha 3</span>
+            <span class="mod-title">Mínimos quadrados</span>
+            <span class="mod-desc">Sistema normal, produto interno discreto e contínuo, Gram-Schmidt e projeção ortogonal. Caiu <b>antes</b> de interpolação nos dois anos.</span>
+            <span class="mod-tags"><span>sistema normal</span><span class="hot">Gram-Schmidt</span><span>produto interno</span><span>projeção</span></span>
+          </a>
+          <a class="mod-card" href="modulo-04.html">
+            <span class="mod-kicker">MÓDULO 04 · tópico 3 da lista · provinha 4</span>
+            <span class="mod-title">Interpolação polinomial</span>
+            <span class="mod-desc">Diferenças divididas, forma de Newton, fórmula do erro e a comparação entre subtabelas. Sempre com tabela numérica para preencher.</span>
+            <span class="mod-tags"><span>diferenças divididas</span><span class="hot">fórmula do erro</span><span>Lagrange</span><span>Runge</span></span>
+          </a>
+          <a class="mod-card" href="modulo-05.html">
+            <span class="mod-kicker">MÓDULO 05 · tópico 4 da lista · provinha 5</span>
+            <span class="mod-title">Integração numérica</span>
+            <span class="mod-desc">Trapézios e Simpson, simples e compostos, estimativa de erro e escolha do passo. Cuidado com a convenção do formulário.</span>
+            <span class="mod-tags"><span>trapézios</span><span>Simpson</span><span class="hot">cota de erro</span><span>ordem de convergência</span></span>
+          </a>
+          <a class="mod-card" href="modulo-06.html">
+            <span class="mod-kicker">MÓDULO 06 · tópico 6 da lista · provinha 6</span>
+            <span class="mod-title">EDOs</span>
+            <span class="mod-desc">Euler explícito e implícito, métodos de 2ª ordem e estabilidade absoluta. A pergunta de estabilidade apareceu nos dois anos.</span>
+            <span class="mod-tags"><span>Euler explícito</span><span>Euler implícito</span><span class="hot">estabilidade absoluta</span><span>Runge-Kutta</span></span>
+          </a>
+        </div>
+
+        <a class="next-module" href="testes.html" style="margin-top:1.4rem">
+          <span>
+            <span class="nm-label">Todas as provas antigas</span>
+            <span class="nm-title">12 provinhas de 2025 e 2026, com enunciado e resolução</span>
+          </span>
+          <span class="nm-arrow">→</span>
+        </a>
+      </section>
+
+      <!-- ====================================================== -->
+      <section class="panel" id="padrao">
+        <div class="eyebrow">Engenharia reversa</div>
+        <h2>O padrão das provinhas</h2>
+        <p>Comparando 2025 e 2026 lado a lado, as seis provas têm um esqueleto bem estável. Em quase todas:</p>
+
+        <div class="card-grid three">
+          <div class="card">
+            <span class="tag">item (a)</span>
+            <p>Um item de <b>verificação ou enquadramento</b>: mostrar que a raiz existe e é única, verificar que uma função dada é solução da EDO, esboçar um gráfico, montar a tabela de diferenças divididas. Vale pouco e é de graça — nunca pule.</p>
+          </div>
+          <div class="card">
+            <span class="tag">itens do meio</span>
+            <p><b>Conta na mão</b>, com poucos dígitos e poucas iterações (duas ou três). O professor pede explicitamente "dois algarismos significativos" ou "use frações, aritmética exata". Obedecer isso vale ponto.</p>
+          </div>
+          <div class="card">
+            <span class="tag">último item</span>
+            <p>O item <b>conceitual</b>, geralmente o mais difícil: comparar duas aproximações e dizer qual é melhor <em>e por quê</em>, estimar quantas iterações faltam, achar a condição sobre \(h\), explicar por que a ordem teórica não aparece.</p>
+          </div>
+        </div>
+
+        <div class="callout warn">
+          <b>O verbo mais caro da prova é "justifique".</b> Em T1-2025, T1-2026, T4-2025, T4-2026, T5-2026 e T6-2026 há pelo menos um item que só dá ponto se você verificar hipótese por hipótese ou explicar o fenômeno. Iterar certo e não justificar perde metade do item.
+        </div>
+
+        <h3 style="margin-top:1.8rem">O que se repetiu literalmente entre 2025 e 2026</h3>
+        <div class="table-wrap">
+        <table class="ntable">
+          <thead><tr><th>Provinha</th><th>2025</th><th>2026</th><th>O que é igual</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="txt">1 · Zeros</td><td class="txt">\(1+\sin x-2x\)</td><td class="txt">\(\ln x + x\)</td>
+              <td class="txt">Mesma espinha: unicidade → ponto fixo com justificativa → 2 ou 3 iterações → estimar nº de iterações para \(10^{-10}\) → Newton com prova de convergência → 2 ou 3 iterações.</td>
+            </tr>
+            <tr>
+              <td class="txt">2 · Sistemas</td><td class="txt">matriz 3×3, 2 alg. signif.</td><td class="txt">matriz já eliminada, frações</td>
+              <td class="txt">Resolver o sistema, trocar o lado direito, achar <b>uma coluna da inversa</b> e o <b>determinante via U</b>. A coluna da inversa e o determinante apareceram nos dois anos.</td>
+            </tr>
+            <tr>
+              <td class="txt">3 · MMQ</td><td class="txt">\(\max\{0,x/2\}\), contínuo</td><td class="txt">\(x|x|\), discreto</td>
+              <td class="txt">Gram-Schmidt para construir \(\psi_2\) de grau 2 ortogonal aos anteriores, depois projetar \(f\) na base ortogonal. Os dois usam função definida por partes / não suave.</td>
+            </tr>
+            <tr>
+              <td class="txt">4 · Interpolação</td><td class="txt">\(\sqrt{x}\), 4 pontos</td><td class="txt">\(x\,2^x\), 4 pontos</td>
+              <td class="txt">Tabela de diferenças divididas → dois polinômios de grau 2 em <b>subtabelas diferentes</b> → comparar erros estimado e exato → polinômio de grau 3 → identificar \(a_3\).</td>
+            </tr>
+            <tr>
+              <td class="txt">5 · Integração</td><td class="txt">\(\int_0^1 xe^{-x}\)</td><td class="txt">\(\pi\) via \(\int\sqrt{1-x^2}\)</td>
+              <td class="txt">Trapézios <em>e</em> Simpson no mesmo integrando, com dois números de subintervalos, estimativa de erro pelo formulário e escolha do passo para uma tolerância dada.</td>
+            </tr>
+            <tr>
+              <td class="txt">6 · EDOs</td><td class="txt">\(y'=-2ty/(1+t^2)\)</td><td class="txt">\(v'=-\lambda v+ce^{-\mu t}\)</td>
+              <td class="txt">Verificar a solução exata → Euler explícito e implícito com dois valores de \(h\) → a condição de <b>estabilidade absoluta</b> sobre \(h\) para os dois métodos.</td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ====================================================== -->
+      <section class="panel" id="python">
+        <div class="eyebrow">EPs</div>
+        <h2>Python: o mínimo que os EPs cobram</h2>
+        <p>Os EPs vêm como notebooks com o enunciado e o esqueleto prontos; a parte que você escreve é sempre a rotina numérica. Na prática são sempre as mesmas cinco rotinas, uma por módulo, e elas quase não dependem de biblioteca — <code>numpy</code> para vetores e matrizes, <code>matplotlib</code> para os gráficos de erro.</p>
+
+        <div class="pyblock"><span class="cm"># o esqueleto que se repete em todo EP: iterar até convergir, guardando o histórico</span>
+<span class="kw">def</span> <span class="fn">itera</span>(passo, x0, tol=<span class="nu">1e-10</span>, kmax=<span class="nu">100</span>):
+    xs = [x0]
+    <span class="kw">for</span> k <span class="kw">in</span> <span class="fn">range</span>(kmax):
+        x = passo(xs[-<span class="nu">1</span>])
+        xs.append(x)
+        <span class="kw">if</span> <span class="fn">abs</span>(xs[-<span class="nu">1</span>] - xs[-<span class="nu">2</span>]) &lt; tol:   <span class="cm"># critério de parada</span>
+            <span class="kw">break</span>
+    <span class="kw">return</span> np.array(xs)
+
+<span class="cm"># e o gráfico que o professor sempre pede: erro em escala log</span>
+plt.semilogy(<span class="fn">abs</span>(xs - raiz), <span class="st">'o-'</span>)   <span class="cm"># reta = convergência linear; curva para baixo = quadrática</span>
+</div>
+
+        <div class="callout">
+          <b>Onde os EPs costumam machucar:</b> não é a matemática, é o <b>critério de parada</b> e a <b>validação</b>. Pare por \(|x_{k+1}-x_k|\) <em>e</em> por número máximo de iterações; teste a rotina num caso de solução conhecida antes de rodar no caso do enunciado; e produza o gráfico de erro em escala logarítmica, porque é nele que se enxerga se a ordem de convergência saiu como a teoria prevê.
+        </div>
+
+        <div class="callout warn">
+          <b>Não use a biblioteca pronta no lugar da rotina.</b> <code>np.linalg.solve</code>, <code>np.polyfit</code>, <code>scipy.integrate.quad</code> e <code>solve_ivp</code> servem para <em>conferir</em> o seu resultado, nunca para substituir a implementação pedida. Use-os como gabarito enquanto desenvolve e apague a chamada antes de entregar.
+        </div>
+      </section>
+
+      <!-- ====================================================== -->
+      <section class="panel" id="erros">
+        <div class="eyebrow">Checklist</div>
+        <h2>As armadilhas que atravessam os seis módulos</h2>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag red">1</span>
+            <h3>Ignorar o enunciado sobre precisão</h3>
+            <p>"Dois algarismos significativos" e "aritmética exata, trabalhe com frações" são instruções com ponto. Em T2-2025 o objetivo <em>é</em> ver o erro de arredondamento aparecer: o determinante dá 51 em vez de 52. Se você resolver exato, perde o ponto da pergunta.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">2</span>
+            <h3>Verificar só uma hipótese do teorema</h3>
+            <p>O teorema do ponto fixo pede <b>duas</b> coisas: \(\varphi\) leva \([a,b]\) em \([a,b]\) <em>e</em> \(|\varphi'|\le L<1\) em \([a,b]\). Quase todo mundo verifica a derivada e esquece a invariância do intervalo.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">3</span>
+            <h3>Usar a cota de erro onde ela não vale</h3>
+            <p>A cota de Simpson exige \(f\in C^4[a,b]\). Em T5-2026, \(\sqrt{1-x^2}\) tem derivadas que explodem em \(x=1\): a cota não se aplica e a ordem 4 não aparece. Esse é o item conceitual da prova.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">4</span>
+            <h3>Confundir \(h\) com \(m\) no formulário</h3>
+            <p>O formulário de 2025 escreve o erro em função do passo \(h\); o de 2026, em função do número \(m\) de subdivisões. São a mesma coisa com \(h=(b-a)/m\), mas trocar um pelo outro muda o expoente e a resposta inteira.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">5</span>
+            <h3>Esquecer o vetor de permutação</h3>
+            <p>Com pivotamento, qualquer novo lado direito tem que passar pelas <b>mesmas trocas e pelos mesmos multiplicadores</b>, na ordem certa, antes da retrossubstituição. É onde se perde a coluna da inversa.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">6</span>
+            <h3>Parar antes do "por quê"</h3>
+            <p>Comparar duas aproximações sem dizer qual é melhor e por quê, ou achar a condição sobre \(h\) sem dizer o que acontece quando ela é violada, deixa metade do item na mesa.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> enunciado e gabarito oficiais das provinhas</span>
+        <span><i class="k-ext"></i> teoria de apoio, deduções e comentários acrescentados aqui</span>
+      </div>
+      <p class="foot-note">
+        MAP3122 — Cálculo Numérico · Prof. Lucas Franceschini · Escola Politécnica da USP<br>
+        Provinhas de 2025 e 2026 digitalizadas em <code>doc/testes</code> · todos os valores numéricos deste guia foram recalculados e conferidos.
+      </p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+/* ============================================================
+   Widget: bisseção × ponto fixo × Newton na mesma raiz
+   ============================================================ */
+(function(){
+  const cv = document.getElementById('wCanvas');
+  if(!cv) return;
+  const cx = cv.getContext('2d');
+
+  const FUNCS = [
+    { nome:'ln x + x', f:x=>Math.log(x)+x, df:x=>1/x+1, phi:x=>Math.exp(-x), phiTex:'φ(x) = e^(−x)',
+      a:0.4, b:0.7, x0:0.5, raiz:0.5671432904097838, plot:[0.3,0.9] },
+    { nome:'1 + sen x − 2x', f:x=>1+Math.sin(x)-2*x, df:x=>Math.cos(x)-2, phi:x=>(1+Math.sin(x))/2, phiTex:'φ(x) = (1 + sen x)/2',
+      a:0, b:1, x0:0.5, raiz:0.8878622115708661, plot:[-0.1,1.3] },
+    { nome:'x³ − x − 1', f:x=>x*x*x-x-1, df:x=>3*x*x-1, phi:x=>Math.cbrt(x+1), phiTex:'φ(x) = (x + 1)^(1/3)',
+      a:1, b:2, x0:1.5, raiz:1.3247179572447460, plot:[0.6,2.2] }
+  ];
+
+  const est = { fi:0, metodo:'bissecao', k:0, xs:[], a:0, b:0 };
+
+  function reset(){
+    const F = FUNCS[est.fi];
+    est.k = 0; est.a = F.a; est.b = F.b;
+    est.xs = est.metodo === 'bissecao' ? [(F.a+F.b)/2] : [F.x0];
+    desenha();
+  }
+
+  function passo(){
+    const F = FUNCS[est.fi];
+    if(est.k > 60) return;
+    if(est.metodo === 'bissecao'){
+      const m = (est.a+est.b)/2;
+      if(F.f(est.a)*F.f(m) <= 0) est.b = m; else est.a = m;
+      est.xs.push((est.a+est.b)/2);
+    } else if(est.metodo === 'pontofixo'){
+      est.xs.push(F.phi(est.xs[est.xs.length-1]));
+    } else {
+      const x = est.xs[est.xs.length-1];
+      est.xs.push(x - F.f(x)/F.df(x));
+    }
+    est.k++;
+    desenha();
+  }
+
+  function roda(){
+    const F = FUNCS[est.fi];
+    let n = 0;
+    while(n < 60 && Math.abs(est.xs[est.xs.length-1] - F.raiz) > 1e-12){ passo(); n++; }
+  }
+
+  function desenha(){
+    const F = FUNCS[est.fi];
+    const dpr = window.devicePixelRatio || 1;
+    const W = cv.clientWidth, H = cv.clientHeight;
+    cv.width = W*dpr; cv.height = H*dpr;
+    cx.setTransform(dpr,0,0,dpr,0,0);
+    cx.clearRect(0,0,W,H);
+
+    const pad = {l:40, r:14, t:14, b:26};
+    const [xmin,xmax] = F.plot;
+    let ymin = Infinity, ymax = -Infinity;
+    for(let i=0;i<=200;i++){
+      const x = xmin + (xmax-xmin)*i/200;
+      const y = F.f(x);
+      if(isFinite(y)){ ymin = Math.min(ymin,y); ymax = Math.max(ymax,y); }
+    }
+    const marg = (ymax-ymin)*0.15;
+    ymin -= marg; ymax += marg;
+
+    const X = x => pad.l + (W-pad.l-pad.r)*(x-xmin)/(xmax-xmin);
+    const Y = y => pad.t + (H-pad.t-pad.b)*(ymax-y)/(ymax-ymin);
+
+    /* grade */
+    cx.strokeStyle = 'rgba(140,150,230,0.12)'; cx.lineWidth = 1;
+    for(let i=0;i<=4;i++){
+      const px = pad.l + (W-pad.l-pad.r)*i/4;
+      cx.beginPath(); cx.moveTo(px,pad.t); cx.lineTo(px,H-pad.b); cx.stroke();
+    }
+
+    /* eixo x */
+    cx.strokeStyle = 'rgba(150,156,184,0.5)'; cx.lineWidth = 1;
+    cx.beginPath(); cx.moveTo(pad.l, Y(0)); cx.lineTo(W-pad.r, Y(0)); cx.stroke();
+
+    /* intervalo corrente (bisseção) */
+    if(est.metodo === 'bissecao'){
+      cx.fillStyle = 'rgba(245,185,66,0.10)';
+      cx.fillRect(X(est.a), pad.t, X(est.b)-X(est.a), H-pad.t-pad.b);
+      cx.strokeStyle = 'rgba(245,185,66,0.6)';
+      [est.a, est.b].forEach(v => { cx.beginPath(); cx.moveTo(X(v),pad.t); cx.lineTo(X(v),H-pad.b); cx.stroke(); });
+    }
+
+    /* curva */
+    cx.strokeStyle = '#8b93ff'; cx.lineWidth = 2.2; cx.beginPath();
+    let iniciou = false;
+    for(let i=0;i<=400;i++){
+      const x = xmin + (xmax-xmin)*i/400;
+      const y = F.f(x);
+      if(!isFinite(y)){ iniciou = false; continue; }
+      const px = X(x), py = Y(y);
+      iniciou ? cx.lineTo(px,py) : cx.moveTo(px,py);
+      iniciou = true;
+    }
+    cx.stroke();
+
+    /* raiz exata */
+    cx.strokeStyle = 'rgba(77,212,192,0.75)'; cx.setLineDash([3,3]); cx.lineWidth = 1.4;
+    cx.beginPath(); cx.moveTo(X(F.raiz), pad.t); cx.lineTo(X(F.raiz), H-pad.b); cx.stroke();
+    cx.setLineDash([]);
+
+    /* tangente de Newton no último ponto */
+    if(est.metodo === 'newton' && est.xs.length){
+      const x = est.xs[est.xs.length-1], y = F.f(x), m = F.df(x);
+      if(isFinite(y) && isFinite(m) && m !== 0){
+        cx.strokeStyle = 'rgba(240,117,108,0.8)'; cx.lineWidth = 1.3;
+        cx.beginPath();
+        cx.moveTo(X(xmin), Y(y + m*(xmin-x)));
+        cx.lineTo(X(xmax), Y(y + m*(xmax-x)));
+        cx.stroke();
+      }
+    }
+
+    /* iterados */
+    est.xs.forEach((x,i) => {
+      const op = 0.25 + 0.75*(i+1)/est.xs.length;
+      const ult = i === est.xs.length-1;
+      cx.fillStyle = ult ? '#f5b942' : `rgba(232,233,242,${op*0.5})`;
+      cx.beginPath(); cx.arc(X(x), Y(0), ult?4.5:2.6, 0, Math.PI*2); cx.fill();
+      if(ult && isFinite(F.f(x))){
+        cx.strokeStyle = 'rgba(245,185,66,0.5)'; cx.setLineDash([2,3]); cx.lineWidth = 1;
+        cx.beginPath(); cx.moveTo(X(x),Y(0)); cx.lineTo(X(x),Y(F.f(x))); cx.stroke();
+        cx.setLineDash([]);
+        cx.fillStyle = '#f5b942';
+        cx.beginPath(); cx.arc(X(x), Y(F.f(x)), 3.5, 0, Math.PI*2); cx.fill();
+      }
+    });
+
+    /* rótulos */
+    cx.fillStyle = '#646a85'; cx.font = '10px "IBM Plex Mono", monospace';
+    cx.fillText(xmin.toFixed(1), pad.l-6, H-10);
+    cx.fillText(xmax.toFixed(1), W-pad.r-20, H-10);
+    cx.fillStyle = '#4dd4c0';
+    cx.fillText('ξ', X(F.raiz)-3, pad.t+10);
+
+    atualizaTexto();
+  }
+
+  function atualizaTexto(){
+    const F = FUNCS[est.fi];
+    const x = est.xs[est.xs.length-1];
+    const erro = Math.abs(x - F.raiz);
+    const ant = est.xs.length>1 ? Math.abs(est.xs[est.xs.length-2]-F.raiz) : null;
+    document.getElementById('wIter').textContent = 'k = ' + est.k;
+    document.getElementById('wFname').textContent = F.nome;
+
+    let razao = '';
+    if(ant && erro > 1e-14 && ant > 1e-14){
+      const r = erro/ant, rq = erro/(ant*ant);
+      razao = est.metodo === 'newton'
+        ? `<br>e<sub>k</sub>/e<sub>k−1</sub>² = ${rq.toFixed(3)} <span style="color:var(--ink-dimmer)">(limitado ⇒ ordem 2)</span>`
+        : `<br>e<sub>k</sub>/e<sub>k−1</sub> = ${r.toFixed(4)} <span style="color:var(--ink-dimmer)">(constante ⇒ ordem 1)</span>`;
+    }
+    const extra = est.metodo === 'bissecao'
+      ? `<br>intervalo = [${est.a.toFixed(6)}, ${est.b.toFixed(6)}] · largura = ${(est.b-est.a).toExponential(2)}`
+      : est.metodo === 'pontofixo' ? `<br><span style="color:var(--ink-dimmer)">${F.phiTex}</span>` : '';
+
+    document.getElementById('wOut').innerHTML =
+      `x<sub>${est.k}</sub> = <b>${x.toFixed(10)}</b><br>` +
+      `erro |x<sub>k</sub> − ξ| = ${erro.toExponential(3)}` + razao + extra;
+  }
+
+  document.querySelectorAll('#wMethods button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#wMethods button').forEach(o=>o.classList.remove('active'));
+      b.classList.add('active'); est.metodo = b.dataset.method; reset();
+    });
+  });
+  document.querySelectorAll('#wFuncs button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#wFuncs button').forEach(o=>o.classList.remove('active'));
+      b.classList.add('active'); est.fi = +b.dataset.func; reset();
+    });
+  });
+  document.getElementById('wStep').addEventListener('click', passo);
+  document.getElementById('wRun').addEventListener('click', roda);
+  document.getElementById('wReset').addEventListener('click', reset);
+  window.addEventListener('resize', desenha);
+  reset();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercícios-programa — MAP3122</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">MAP 3122</a></div>
+    <div class="brand-sub">Cálculo Numérico<br>Escola Politécnica da USP<br>Prof. Lucas Franceschini</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Exercícios-programa</span>
+      </div>
+      <div class="tabs">
+        <a href="#formato">O formato</a>
+        <a href="#ambiente">Ambiente</a>
+        <a href="#anatomia">Anatomia de um EP</a>
+        <a href="#rotinas">As rotinas</a>
+        <a href="#graficos">Os gráficos</a>
+        <a href="#checklist">Checklist</a>
+        <a href="#armadilhas">Armadilhas</a>
+      </div>
+    </nav>
+
+    <header class="hero solo">
+      <div class="hero-text">
+        <div class="eyebrow">Material · 50% da nota</div>
+        <h1><span class="tone-a">Metade da nota está nos EPs.</span> <span class="tone-b">E eles são a metade que você faz com tempo.</span></h1>
+        <p class="hero-sub">Com três EPs no semestre, cada um vale cerca de 16,7% da nota final — o dobro de uma provinha. São feitos em casa, com enunciado e parte do código já prontos, e nos dias de provinha sobram uns 30 minutos de aula que o professor costuma usar para tirar dúvidas justamente sobre eles. É a parte mais barata de garantir e a mais fácil de deixar para depois.</p>
+        <div class="hero-meta">
+          <span><b>Quantidade</b>3 no ano passado · 6 no retrasado</span>
+          <span><b>Formato</b>notebook Python, em casa</span>
+          <span><b>Peso</b>50% da nota, no total</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================ -->
+      <section class="panel" id="formato">
+        <div class="eyebrow">O que são</div>
+        <h2>O formato</h2>
+        <p>Notebooks em Python que chegam com o enunciado e parte do código escritos. Você implementa <b>só a parte numérica</b> — tipicamente uma ou duas funções — e responde às perguntas de análise que vêm depois. A infraestrutura (leitura de dados, gráficos, casos de teste) costuma vir pronta.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">Onde se faz</span>
+            <p><b>Em casa.</b> O professor já testou atividades em sala e não funcionou bem — por isso os EPs voltaram a ser assíncronos.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">Onde se tira dúvida</span>
+            <p>Nos ~30 minutos que sobram dos dias de provinha. A provinha dura 50 min e a aula, 100. Leve a dúvida pronta.</p>
+          </div>
+        </div>
+
+        <div class="callout warn">
+          <b>A aritmética que vale a pena fazer uma vez:</b> com 3 EPs e 6 provinhas, cada EP vale \(\frac{50\%}{3}=16{,}7\%\) e cada provinha \(\frac{50\%}{6}=8{,}3\%\). Um EP entregue pela metade custa duas provinhas zeradas. E diferente da provinha, o EP você pode revisar, testar e conferir antes de entregar.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="ambiente">
+        <div class="eyebrow">Antes do primeiro</div>
+        <h2>Ambiente</h2>
+        <p>Nada exótico: Python com <code>numpy</code> e <code>matplotlib</code>. Se você já tem Anaconda ou roda no Google Colab, está pronta.</p>
+        <div class="pyblock"><span class="cm"># local, com ambiente isolado (recomendado)</span>
+python -m venv .venv
+.venv\Scripts\activate        <span class="cm"># Windows</span>
+pip install numpy matplotlib jupyterlab
+jupyter lab
+
+<span class="cm"># ou simplesmente abrir o notebook no Google Colab, sem instalar nada</span>
+</div>
+        <div class="callout">
+          <b>Um hábito que economiza horas:</b> deixe uma célula no topo do notebook com <code>import numpy as np</code>, <code>import matplotlib.pyplot as plt</code> e <code>np.set_printoptions(precision=10, suppress=True)</code>. Ver os números com dez casas desde o começo evita descobrir tarde que a sua rotina estava certa e o <code>print</code> é que escondia os dígitos.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="anatomia">
+        <div class="eyebrow">Padrão</div>
+        <h2>A anatomia de um EP de cálculo numérico</h2>
+        <p>Qualquer que seja o módulo, o notebook segue a mesma espinha. Reconhecê-la permite começar pelo fim — pelos gráficos que você vai ter de produzir — e implementar o que falta.</p>
+
+        <div class="timeline">
+          <div class="tl-row">
+            <span class="tl-date">1</span>
+            <span class="tl-what"><b>Implementar o método</b> — a função que o enunciado descreve, com os mesmos nomes de parâmetro do esqueleto</span>
+            <span class="tl-tag">o único trecho obrigatório</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">2</span>
+            <span class="tl-what"><b>Validar num caso conhecido</b> — um problema de solução analítica, para comparar</span>
+            <span class="tl-tag">sem isso, nada do resto tem valor</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">3</span>
+            <span class="tl-what"><b>Rodar no caso do enunciado</b> — o problema de verdade, geralmente sem solução fechada</span>
+            <span class="tl-tag">a aplicação</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">4</span>
+            <span class="tl-what"><b>Estudo de convergência</b> — erro versus \(h\), \(m\) ou \(k\), em escala logarítmica</span>
+            <span class="tl-tag">onde se perde nota por omissão</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">5</span>
+            <span class="tl-what"><b>Discussão</b> — a ordem observada bate com a teórica? Por que sim, por que não?</span>
+            <span class="tl-tag">o item que vale mais</span>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>Os passos 4 e 5 são os mesmos das provinhas.</b> "A razão de erros tende a \(2^p\)?" aparece no EP de integração e no item (e) de T5-2026; "a convergência é linear ou quadrática?" aparece no EP de zeros e nos itens de ordem de T1. Fazer o EP com atenção é estudar para a provinha.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="rotinas">
+        <div class="eyebrow">Referência</div>
+        <h2>Uma rotina por módulo</h2>
+        <p>Cada módulo tem a sua implementação comentada na página correspondente. Resumo do que é preciso saber escrever:</p>
+
+        <div class="table-wrap">
+        <table class="ntable">
+          <thead><tr><th>Módulo</th><th>O que implementar</th><th>Validar contra</th><th>Gráfico</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="txt"><a href="modulo-01.html#ep">01 · Zeros</a></td>
+              <td class="txt">bisseção, ponto fixo, Newton</td>
+              <td class="txt">\(\ln x+x\): \(\xi=0{,}5671432904\)</td>
+              <td class="txt">\(|x_k-\xi|\) em semilog</td>
+            </tr>
+            <tr>
+              <td class="txt"><a href="modulo-02.html#ep">02 · Sistemas</a></td>
+              <td class="txt">Gauss com pivotamento + resolução reaproveitável</td>
+              <td class="txt"><code>np.linalg.solve</code></td>
+              <td class="txt">resíduo \(\|A\mathbf x-\mathbf b\|\) vs \(n\)</td>
+            </tr>
+            <tr>
+              <td class="txt"><a href="modulo-03.html#ep">03 · MMQ</a></td>
+              <td class="txt">sistema normal e Gram-Schmidt</td>
+              <td class="txt"><code>np.polyfit</code> / <code>lstsq</code></td>
+              <td class="txt">dados, ajuste e resíduos</td>
+            </tr>
+            <tr>
+              <td class="txt"><a href="modulo-04.html#ep">04 · Interpolação</a></td>
+              <td class="txt">diferenças divididas + avaliação por Horner</td>
+              <td class="txt">erro nulo nos nós</td>
+              <td class="txt">\(|f-p_n|\) em malha fina (Runge)</td>
+            </tr>
+            <tr>
+              <td class="txt"><a href="modulo-05.html#ep">05 · Integração</a></td>
+              <td class="txt">trapézios e Simpson compostos</td>
+              <td class="txt">\(\int_0^1 xe^{-x}=1-2e^{-1}\)</td>
+              <td class="txt">erro vs \(m\) em log-log</td>
+            </tr>
+            <tr>
+              <td class="txt"><a href="modulo-06.html#ep">06 · EDOs</a></td>
+              <td class="txt">Euler explícito, implícito, RK4</td>
+              <td class="txt">\(y=1/(1+t^2)\) de T6-2025</td>
+              <td class="txt">solução e erro vs \(h\); estabilidade</td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="graficos">
+        <div class="eyebrow">O que o professor olha</div>
+        <h2>Os dois gráficos que valem nota</h2>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">semilog — ordem de iteração</span>
+            <p>Para métodos iterativos (módulo 01). Erro no eixo \(y\) logarítmico, número da iteração no \(x\).</p>
+            <div class="pyblock" style="margin-top:0.7rem">plt.semilogy(<span class="fn">abs</span>(xs - raiz), <span class="st">'o-'</span>)
+<span class="cm"># reta    -> ordem 1 (inclinacao = log L)</span>
+<span class="cm"># despenca -> ordem 2 (Newton)</span></div>
+          </div>
+          <div class="card">
+            <span class="tag">log-log — ordem em \(h\)</span>
+            <p>Para discretizações (módulos 05 e 06). Erro contra \(h\) ou \(m\), ambos em log.</p>
+            <div class="pyblock" style="margin-top:0.7rem">plt.loglog(hs, erros, <span class="st">'o-'</span>)
+<span class="cm"># a INCLINACAO da reta e a ordem p</span>
+p = np.polyfit(np.log(hs), np.log(erros), <span class="nu">1</span>)[<span class="nu">0</span>]</div>
+          </div>
+        </div>
+
+        <div class="callout warn">
+          <b>O detalhe que transforma o gráfico em argumento:</b> plote junto uma reta de referência com a inclinação teórica (\(h^2\) para trapézios, \(h^4\) para Simpson). Aí o gráfico não mostra só "o erro cai", e sim "o erro cai <em>na taxa prevista</em>" — ou não cai, e aí você tem o que discutir, como na expressão (2) de T5-2026.
+        </div>
+
+        <div class="callout trap">
+          <b>Cuidado com o patamar de precisão de máquina.</b> Quando o erro chega perto de \(10^{-16}\), ele para de cair e começa a oscilar: você atingiu o limite do ponto flutuante, não um defeito do método. Em escala log isso vira um platô ruidoso à direita. Corte esses pontos do ajuste da inclinação — ou eles arruínam a estimativa de \(p\).
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="checklist">
+        <div class="eyebrow">Antes de entregar</div>
+        <h2>Checklist</h2>
+        <div class="table-wrap">
+        <table class="ntable">
+          <thead><tr><th></th><th>Item</th><th>Por quê</th></tr></thead>
+          <tbody>
+            <tr><td>☐</td><td class="txt">Rodei <b>Restart &amp; Run All</b> e o notebook executou do início ao fim</td><td class="txt">Estado escondido de células fora de ordem é o motivo nº 1 de "não roda aqui".</td></tr>
+            <tr><td>☐</td><td class="txt">Validei em um caso de solução conhecida</td><td class="txt">Sem isso, nenhum resultado do EP tem credibilidade.</td></tr>
+            <tr><td>☐</td><td class="txt">Toda rotina iterativa tem <b>dois</b> critérios de parada: tolerância <em>e</em> \(k_{\max}\)</td><td class="txt">Evita laço infinito quando o método não converge.</td></tr>
+            <tr><td>☐</td><td class="txt">Tratei os casos degenerados (derivada nula, pivô nulo, \(n\) ímpar no Simpson)</td><td class="txt">Uma linha de <code>raise</code> com mensagem clara costuma valer ponto.</td></tr>
+            <tr><td>☐</td><td class="txt">Os gráficos têm eixos rotulados, legenda e escala adequada</td><td class="txt">Gráfico sem rótulo não comunica nada.</td></tr>
+            <tr><td>☐</td><td class="txt">Respondi as perguntas de discussão <b>em texto</b>, não só com números</td><td class="txt">É onde está a maior parte da nota de análise.</td></tr>
+            <tr><td>☐</td><td class="txt">Apaguei as chamadas de biblioteca que usei só para conferir</td><td class="txt"><code>np.linalg.solve</code> no lugar da sua rotina zera o item.</td></tr>
+            <tr><td>☐</td><td class="txt">Mantive os nomes de função e assinatura do esqueleto</td><td class="txt">A correção pode ser parcialmente automática.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="armadilhas">
+        <div class="eyebrow">Erros recorrentes</div>
+        <h2>Armadilhas de implementação</h2>
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag red">Comparar floats por igualdade</span>
+            <p><code>if x == 0.5</code> quase nunca é verdade depois de contas. Use <code>abs(x - 0.5) &lt; tol</code>. Vale também para <code>np.arange</code>, que pode perder o último ponto.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">Mutar o argumento</span>
+            <p><code>def elimina(A)</code> que modifica <code>A</code> em memória estraga o teste seguinte. Comece com <code>A = A.astype(float).copy()</code>.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">Inteiros onde deviam ser floats</span>
+            <p><code>np.array([1,2,3])</code> é <code>int64</code>: dividir trunca em algumas operações in-place. Force <code>dtype=float</code> sempre.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">Critério de parada pelo resíduo só</span>
+            <p><code>abs(f(x)) &lt; tol</code> pode ser satisfeito longe da raiz se \(f\) for achatada. Combine com <code>abs(x_novo - x_velho) &lt; tol</code>.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">Laço em Python onde cabe vetor</span>
+            <p>Para \(n\) grande, um <code>for</code> sobre elementos é ordens de grandeza mais lento. Use fatias de <code>numpy</code> — mas só depois de a versão com laço estar <em>correta</em>.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">Deixar para a véspera</span>
+            <p>O EP não é difícil, mas depurar numérico leva tempo imprevisível. O custo real de um EP é a tarde em que a rotina dá um número quase certo e você precisa descobrir por que "quase".</p>
+          </div>
+        </div>
+      </section>
+
+      <a class="next-module" href="testes.html">
+        <span>
+          <span class="nm-label">Ver também</span>
+          <span class="nm-title">As 12 provinhas de 2025 e 2026</span>
+        </span>
+        <span class="nm-arrow">→</span>
+      </a>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> informações sobre formato e avaliação ditas pelo professor</span>
+        <span><i class="k-ext"></i> prática de implementação e checklists acrescentados aqui</span>
+      </div>
+      <p class="foot-note">MAP3122 · Exercícios-programa</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 03 · Mínimos quadrados — MAP3122</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">MAP 3122</a></div>
+    <div class="brand-sub">Cálculo Numérico<br>Escola Politécnica da USP<br>Prof. Lucas Franceschini</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Módulo 03 · Mínimos quadrados</span>
+      </div>
+      <div class="tabs">
+        <a href="#ideia">A ideia</a>
+        <a href="#normal">Sistema normal</a>
+        <a href="#interno">Produto interno</a>
+        <a href="#ortogonal">Base ortogonal</a>
+        <a href="#gs">Gram-Schmidt</a>
+        <a href="#naolinear">Não linear</a>
+        <a href="#t3-2026">Provinha 2026</a>
+        <a href="#t3-2025">Provinha 2025</a>
+        <a href="#ep">No EP</a>
+      </div>
+    </nav>
+
+    <header class="hero solo">
+      <div class="hero-text">
+        <div class="eyebrow">Módulo 03 · tópico 5 da lista · provinha 3</div>
+        <h1><span class="tone-a">Um problema de minimização</span> <span class="tone-b">que é, na verdade, uma projeção.</span></h1>
+        <p class="hero-sub">Esse é o módulo mais algébrico do curso, e o mais recompensador: assim que você enxerga "mínimos quadrados" como "projeção ortogonal num subespaço", as equações normais deixam de ser uma receita e viram uma consequência. E se a base do subespaço for ortogonal, o sistema linear vira diagonal — cada coeficiente sai de uma divisão. Nos dois anos a prova fez exatamente esse caminho: construir uma base ortogonal com Gram-Schmidt e projetar.</p>
+        <div class="hero-meta">
+          <span><b>Provinha</b>3 de 6 · 50 min · 1 questão</span>
+          <span><b>Caiu em</b>12/mai/2025 e 27/abr/2026</span>
+          <span><b>Atenção</b>veio antes de interpolação nos dois anos</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================ -->
+      <section class="panel" id="ideia">
+        <div class="eyebrow">Antes de tudo</div>
+        <h2>Aproximar não é interpolar</h2>
+        <p>Os módulos 03 e 04 respondem à mesma pergunta — "qual polinômio representa esses dados?" — com critérios opostos. Vale fixar a diferença agora, porque metade dos erros do módulo nasce de confundir os dois.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">Interpolação (módulo 04)</span>
+            <p>Exige \(p(x_i)=f(x_i)\) em <b>todos</b> os pontos. Com \(n+1\) pontos, grau \(n\). Erro zero nos nós, imprevisível entre eles.</p>
+            <p class="dim">Para dados exatos e poucos pontos.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">Mínimos quadrados (aqui)</span>
+            <p>Escolhe o grau \(m\) <b>livremente</b> (tipicamente \(m\ll n\)) e minimiza a soma dos quadrados dos resíduos. Erro não nulo em lugar nenhum, mas pequeno em média.</p>
+            <p class="dim">Para dados com ruído, ou quando se quer um modelo simples.</p>
+          </div>
+        </div>
+
+        <p>O problema, na versão discreta: dados \((x_i,y_i)\), \(i=0,\dots,n\), e funções-base \(g_0,\dots,g_m\), achar os coeficientes \(c_j\) que minimizam</p>
+        <div class="eq-block">
+          \[ \mathrm{EQ}(c_0,\dots,c_m)=\sum_{i=0}^{n}\Bigl(\,\underbrace{\textstyle\sum_{j=0}^{m}c_j\,g_j(x_i)}_{\varphi(x_i)}-y_i\Bigr)^{2} \]
+        </div>
+        <p class="dim">É uma função quadrática e convexa dos \(c_j\): tem um único mínimo, e ele está onde todas as derivadas parciais se anulam.</p>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="normal">
+        <div class="eyebrow">A conta direta</div>
+        <h2>O sistema normal</h2>
+        <p>Derivando \(\mathrm{EQ}\) em relação a cada \(c_k\) e igualando a zero:</p>
+        <div class="eq-block">
+          \[ \frac{\partial \mathrm{EQ}}{\partial c_k}
+             =2\sum_{i=0}^{n}\Bigl(\sum_{j}c_j g_j(x_i)-y_i\Bigr)g_k(x_i)=0
+             \quad\Longrightarrow\quad
+             \sum_{j=0}^{m}\Bigl(\sum_i g_j(x_i)g_k(x_i)\Bigr)c_j=\sum_i y_i\,g_k(x_i) \]
+        </div>
+        <p>Isto é, \(m+1\) equações lineares nos \(m+1\) coeficientes. Em forma matricial, com \(A_{ij}=g_j(x_i)\):</p>
+        <div class="eq-block">\[ A^{T}A\,\mathbf c=A^{T}\mathbf y \]</div>
+
+        <h3>No caso polinomial</h3>
+        <p>Com \(g_j(x)=x^j\), as somas viram potências e o sistema fica visivelmente simétrico:</p>
+        <div class="eq-block">
+          \[ \begin{pmatrix}
+             n{+}1 & \sum x_i & \sum x_i^2 & \cdots\\
+             \sum x_i & \sum x_i^2 & \sum x_i^3 & \cdots\\
+             \sum x_i^2 & \sum x_i^3 & \sum x_i^4 & \cdots\\
+             \vdots & & & \ddots
+             \end{pmatrix}
+             \begin{pmatrix}c_0\\c_1\\c_2\\ \vdots\end{pmatrix}
+             =\begin{pmatrix}\sum y_i\\ \sum x_i y_i\\ \sum x_i^2 y_i\\ \vdots\end{pmatrix} \]
+        </div>
+
+        <div class="callout warn">
+          <b>Economia de prova:</b> se os \(x_i\) forem <b>simétricos</b> em torno de zero (como \(-4,-2,2,4\) em 2025 e \(-2,-1,1,2\) em 2026), todas as somas de potências ímpares se anulam. A matriz fica com zeros alternados e o sistema \(3\times3\) se parte em um \(2\times2\) (para \(c_0,c_2\)) e uma equação isolada (para \(c_1\)). Repare nisso <em>antes</em> de começar a somar.
+        </div>
+
+        <div class="callout trap">
+          <b>Por que não se resolve assim no computador:</b> \(A^TA\) tem número de condição \(\kappa(A)^2\). Para graus altos ela fica péssima — a matriz de Hilbert, que aparece no caso contínuo com base \(1,x,x^2,\dots\), é o exemplo clássico. Na mão, com grau 2, não há problema; no EP, prefira base ortogonal ou <code>numpy.linalg.lstsq</code> (QR).
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="interno">
+        <div class="eyebrow">A linguagem certa</div>
+        <h2>Produto interno: discreto e contínuo</h2>
+        <p>Todas as somas acima são produtos internos. Mudar de "ajustar pontos" para "aproximar uma função num intervalo" é só trocar a definição — <b>toda a teoria continua idêntica</b>:</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">MMQ discreto</span>
+            <div class="eq-block">\[ \langle u,v\rangle=\sum_{i=0}^{n}u(x_i)\,v(x_i) \]</div>
+            <p class="dim">Soma sobre os nós. É o caso "ajuste de dados".</p>
+          </div>
+          <div class="card">
+            <span class="tag">MMQ contínuo</span>
+            <div class="eq-block">\[ \langle u,v\rangle=\int_a^b u(x)\,v(x)\,dx \]</div>
+            <p class="dim">(com peso \(w(x)>0\), se houver). É o caso "melhor polinômio no intervalo".</p>
+          </div>
+        </div>
+
+        <p>Em qualquer dos dois, o sistema normal se escreve de uma vez só:</p>
+        <div class="eq-block">
+          \[ \sum_{j=0}^{m}\langle g_j,g_k\rangle\,c_j=\langle f,g_k\rangle,\qquad k=0,\dots,m \]
+        </div>
+
+        <div class="callout trap">
+          <b>O produto interno discreto é degenerado.</b> Com apenas 4 nós, \(\langle u,u\rangle=0\) não implica \(u\equiv0\) — basta \(u\) se anular nos 4 pontos. Consequência prática: no discreto você só pode construir \(n+1\) elementos ortogonais independentes. Com 4 nós dá para ir até \(g_3\); um hipotético \(g_4\) sairia identicamente nulo <em>nos nós</em>.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="ortogonal">
+        <div class="eyebrow">O atalho</div>
+        <h2>Base ortogonal: o sistema vira diagonal</h2>
+        <p>Se \(\langle g_j,g_k\rangle=0\) para \(j\neq k\), todos os termos fora da diagonal somem e o sistema normal se desmonta em equações independentes:</p>
+        <div class="eq-block">
+          \[ \langle g_k,g_k\rangle\,c_k=\langle f,g_k\rangle
+             \quad\Longrightarrow\quad
+             \boxed{\;c_k=\frac{\langle f,g_k\rangle}{\langle g_k,g_k\rangle}\;} \]
+        </div>
+        <p>Nenhum sistema para resolver: \(m+1\) divisões. E mais — acrescentar \(g_{m+1}\) à base <b>não altera</b> os coeficientes já calculados, o que não acontece na base \(1,x,x^2\).</p>
+
+        <h3>A projeção ortogonal</h3>
+        <p>O que esse \(\varphi=\sum c_k g_k\) é, geometricamente: a projeção de \(f\) sobre o subespaço \(V=\mathrm{span}\{g_0,\dots,g_m\}\). A caracterização equivalente, e a mais útil para provar coisas:</p>
+        <div class="src-block src-prof">
+          <span class="src-kicker">Teorema da melhor aproximação</span>
+          <p>\(\varphi\in V\) minimiza \(\|f-\varphi\|\) <b>se e somente se</b> o resíduo é ortogonal a todo o subespaço:</p>
+          <div class="eq-block">\[ \langle f-\varphi,\;v\rangle=0\quad\text{para todo }v\in V \]</div>
+          <p>Basta testar nos elementos da base — e isso <em>é</em> o sistema normal.</p>
+        </div>
+
+        <div class="callout">
+          <b>Pitágoras dá a cota de erro de graça:</b> como \(f-\varphi\perp\varphi\),
+          \[ \|f\|^2=\|\varphi\|^2+\|f-\varphi\|^2\;\Longrightarrow\;\|f-\varphi\|^2=\|f\|^2-\sum_k \frac{\langle f,g_k\rangle^2}{\langle g_k,g_k\rangle} \]
+          É a forma mais barata de calcular o erro quadrático sem avaliar \(\varphi\) em lugar nenhum.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="gs">
+        <div class="eyebrow">A ferramenta da prova</div>
+        <h2>Gram-Schmidt</h2>
+        <p>Transforma uma base qualquer \(\{v_0,v_1,\dots\}\) numa ortogonal \(\{g_0,g_1,\dots\}\) subtraindo, de cada vetor, sua projeção sobre os anteriores:</p>
+        <div class="eq-block">
+          \[ g_0=v_0,\qquad
+             g_k=v_k-\sum_{j=0}^{k-1}\frac{\langle v_k,g_j\rangle}{\langle g_j,g_j\rangle}\,g_j \]
+        </div>
+        <p>Partindo de \(1,x,x^2\), com \(\langle 1,x\rangle=0\) por simetria, sobra uma única conta:</p>
+        <div class="eq-block">
+          \[ g_0=1,\qquad g_1=x,\qquad
+             g_2=x^2-\frac{\langle x^2,1\rangle}{\langle 1,1\rangle}\cdot 1-\underbrace{\frac{\langle x^2,x\rangle}{\langle x,x\rangle}}_{=\,0\ \text{se simétrico}}\cdot x \]
+        </div>
+
+        <div class="callout warn">
+          <b>Por que o coeficiente de \(x^2\) em \(g_2\) é 1:</b> Gram-Schmidt subtrai de \(x^2\) uma combinação de \(1\) e \(x\), que não tem termo quadrático. O enunciado de 2025 pede explicitamente "o coeficiente de \(x^2\) em \(\psi_2\) deverá ser igual a 1" — é só a normalização que fixa \(\psi_2\) de forma única (sem ela, qualquer múltiplo serviria). Em 2026 o enunciado diz a mesma coisa com outras palavras: "subtraindo-se de \(x^2\) a sua projeção ortogonal nas direções de \(g_0\) e \(g_1\)".
+        </div>
+
+        <h3>Famílias clássicas</h3>
+        <p>Rodar Gram-Schmidt sobre \(1,x,x^2,\dots\) com produtos internos conhecidos produz os polinômios ortogonais clássicos: <b>Legendre</b> em \([-1,1]\) com peso 1, <b>Chebyshev</b> com peso \((1-x^2)^{-1/2}\), <b>Hermite</b> em \(\mathbb{R}\) com peso \(e^{-x^2}\). Os de Chebyshev voltam no módulo 04 como os nós que minimizam o erro de interpolação.</p>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="naolinear">
+        <div class="eyebrow">Fora do polinômio</div>
+        <h2>Modelos não lineares que linearizam</h2>
+        <p>"Linear" em MMQ se refere aos <b>coeficientes</b>, não a \(x\). Ajustar \(c_0+c_1x+c_2x^2\), \(c_0+c_1\sin x\) ou \(c_0+c_1e^{-x}\) é tudo MMQ linear. Modelos genuinamente não lineares às vezes se transformam:</p>
+        <div class="table-wrap">
+        <table class="ntable">
+          <thead><tr><th>Modelo</th><th>Transformação</th><th>Ajuste linear em</th></tr></thead>
+          <tbody>
+            <tr><td class="txt">\(y=a\,e^{bx}\)</td><td class="txt">\(\ln y=\ln a+bx\)</td><td class="txt">\((x,\ln y)\)</td></tr>
+            <tr><td class="txt">\(y=a\,x^{b}\)</td><td class="txt">\(\ln y=\ln a+b\ln x\)</td><td class="txt">\((\ln x,\ln y)\)</td></tr>
+            <tr><td class="txt">\(y=\dfrac{1}{a+bx}\)</td><td class="txt">\(1/y=a+bx\)</td><td class="txt">\((x,1/y)\)</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout trap">
+          <b>O preço da linearização:</b> você passa a minimizar os resíduos <em>do log</em>, não os originais. Isso dá peso relativo maior aos valores pequenos de \(y\). O ajuste resultante não é o mínimo quadrático do problema original — é um bom chute inicial para ele.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="t3-2026" style="border-left:3px solid var(--amber)">
+        <div class="eyebrow">Provinha resolvida</div>
+        <h2>Provinha 3 · 27 de abril de 2026</h2>
+        <div class="given-box">
+          <span><b>Função:</b> \(f(x)=x|x|\)</span>
+          <span><b>Produto interno:</b> \(\langle u,v\rangle=\sum_{i=0}^{3}u(x_i)v(x_i)\)</span>
+          <span><b>Nós:</b> \(-2,\,-1,\,1,\,2\)</span>
+        </div>
+        <p class="dim">Os valores de \(f\) nos nós: \(f(-2)=-4\), \(f(-1)=-1\), \(f(1)=1\), \(f(2)=4\). Guarde que \(f\) é <b>ímpar</b> e os nós são <b>simétricos</b> — isso vai matar metade das contas.</p>
+
+        <div class="q-card" style="margin-top:1.4rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item a · 2 pontos</span>Esboce o gráfico de \(f\) em \([-2,2]\).</span>
+            <span class="q-prova">T3 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <p>\(f(x)=x|x|=\begin{cases}x^2,&x\ge0\\-x^2,&x<0\end{cases}\) — uma parábola para a direita e o reflexo dela, com simetria ímpar.</p>
+            <div style="text-align:center;margin-top:1rem">
+              <svg viewBox="0 0 320 220" width="100%" style="max-width:340px">
+                <line x1="20" y1="110" x2="300" y2="110" stroke="rgba(150,156,184,0.6)"/>
+                <line x1="160" y1="15" x2="160" y2="205" stroke="rgba(150,156,184,0.6)"/>
+                <path d="M 20 205 Q 90 205 160 110 Q 230 15 300 15" fill="none" stroke="#8b93ff" stroke-width="2.4"/>
+                <circle cx="20" cy="205" r="4" fill="#f5b942"/><circle cx="90" cy="158" r="4" fill="#f5b942"/>
+                <circle cx="230" cy="62" r="4" fill="#f5b942"/><circle cx="300" cy="15" r="4" fill="#f5b942"/>
+                <text x="12" y="222" fill="#646a85" font-size="11" font-family="monospace">−2</text>
+                <text x="84" y="222" fill="#646a85" font-size="11" font-family="monospace">−1</text>
+                <text x="226" y="222" fill="#646a85" font-size="11" font-family="monospace">1</text>
+                <text x="296" y="222" fill="#646a85" font-size="11" font-family="monospace">2</text>
+                <text x="166" y="22" fill="#646a85" font-size="11" font-family="monospace">4</text>
+                <text x="166" y="208" fill="#646a85" font-size="11" font-family="monospace">−4</text>
+              </svg>
+            </div>
+            <div class="q-idea"><b>Diga na prova o que o gráfico mostra:</b> \(f\) é contínua e derivável (\(f'(x)=2|x|\)), mas \(f''\) tem salto em \(x=0\) — \(f\in C^1\) e não \(C^2\). É a mesma categoria de função de 2025 (\(\max\{0,x/2\}\), que nem \(C^1\) é): o professor escolhe de propósito funções que um polinômio não consegue reproduzir, para que a aproximação tenha o que mostrar.</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item b · 3 pontos</span>\(g_0=1\) e \(g_1=x\) são ortogonais. Construa \(g_2\) de grau 2 ortogonal a ambos, subtraindo de \(x^2\) sua projeção.</span>
+            <span class="q-prova">T3 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <div class="step-title">Os produtos internos necessários</div>
+                <div class="table-wrap">
+                <table class="ntable">
+                  <thead><tr><th>\(x_i\)</th><th>\(g_0\)</th><th>\(g_1=x_i\)</th><th>\(x_i^2\)</th><th>\(x_i^3\)</th></tr></thead>
+                  <tbody>
+                    <tr><td>−2</td><td>1</td><td>−2</td><td>4</td><td>−8</td></tr>
+                    <tr><td>−1</td><td>1</td><td>−1</td><td>1</td><td>−1</td></tr>
+                    <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+                    <tr><td>2</td><td>1</td><td>2</td><td>4</td><td>8</td></tr>
+                    <tr class="hl"><td><b>Σ</b></td><td>4</td><td>0</td><td>10</td><td>0</td></tr>
+                  </tbody>
+                </table>
+                </div>
+                <div class="eq-block">
+                  \[ \langle g_0,g_0\rangle=4,\quad \langle g_1,g_1\rangle=\textstyle\sum x_i^2=10,\quad
+                     \langle x^2,g_0\rangle=\textstyle\sum x_i^2=10,\quad \langle x^2,g_1\rangle=\textstyle\sum x_i^3=0 \]
+                </div>
+                <p class="dim">\(\langle g_0,g_1\rangle=\sum x_i=0\) — é o que torna \(g_0\perp g_1\), como o enunciado afirma.</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <div class="step-title">Gram-Schmidt</div>
+                <div class="eq-block">
+                  \[ g_2=x^2-\frac{\langle x^2,g_0\rangle}{\langle g_0,g_0\rangle}g_0-\frac{\langle x^2,g_1\rangle}{\langle g_1,g_1\rangle}g_1
+                       =x^2-\frac{10}{4}\cdot1-\frac{0}{10}\cdot x \]
+                </div>
+                <p>Conferindo nos nós: \(g_2(\pm2)=4-\tfrac52=\tfrac32\) e \(g_2(\pm1)=1-\tfrac52=-\tfrac32\). De fato \(\langle g_2,g_0\rangle=\tfrac32-\tfrac32-\tfrac32+\tfrac32=0\) e \(\langle g_2,g_1\rangle=0\) por paridade. ✓</p>
+              </div>
+            </div>
+            <div class="final-answer">\(g_2(x)=x^2-\dfrac52\), com \(\langle g_2,g_2\rangle=4\cdot\left(\tfrac32\right)^2=9\)</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item c · 3 pontos</span>Use \(g_0,g_1,g_2\) para obter a projeção ortogonal de \(f\) no espaço dos polinômios de grau \(\le 2\).</span>
+            <span class="q-prova">T3 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <p>Com a base ortogonal, cada coeficiente é uma divisão:</p>
+            <div class="table-wrap">
+            <table class="ntable">
+              <thead><tr><th>\(k\)</th><th>\(g_k\) nos nós \((-2,-1,1,2)\)</th><th>\(\langle f,g_k\rangle\)</th><th>\(\langle g_k,g_k\rangle\)</th><th>\(c_k\)</th></tr></thead>
+              <tbody>
+                <tr><td>0</td><td>(1, 1, 1, 1)</td><td>−4−1+1+4 = 0</td><td>4</td><td>0</td></tr>
+                <tr class="hl"><td>1</td><td>(−2, −1, 1, 2)</td><td>8+1+1+8 = 18</td><td>10</td><td>9/5</td></tr>
+                <tr><td>2</td><td>(3/2, −3/2, −3/2, 3/2)</td><td>−6+3/2−3/2+6 = 0</td><td>9</td><td>0</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <div class="final-answer">\(\displaystyle \mathrm{proj}_{P_2}f(x)=\frac95\,x\)</div>
+            <div class="q-idea"><b>Por que os coeficientes pares somem:</b> \(f\) é ímpar, \(g_0\) e \(g_2\) são pares, e os nós são simétricos — logo \(\langle f,g_0\rangle=\langle f,g_2\rangle=0\) sem nenhuma conta. Reparar na paridade economiza dois terços do item. A melhor aproximação quadrática de \(x|x|\) nesses pontos é uma <b>reta</b>.</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item d · 2 pontos</span>Determine \(a,b,c\) que minimizam \(\sum_{i=0}^{3}\bigl[F(x_i)+a x_i^2+b x_i+c\bigr]^2\), com \(F(x)=f(x)+x^2-x-1\).</span>
+            <span class="q-prova">T3 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <div class="step-title">Reconhecer o problema</div>
+                <p>Escrevendo \(q(x)=ax^2+bx+c\), a soma é \(\|F+q\|^2=\|F-(-q)\|^2\). Como \(-q\) percorre <b>todo</b> \(P_2\) quando \(a,b,c\) variam, minimizar isso é achar a melhor aproximação de \(F\) em \(P_2\):</p>
+                <div class="eq-block">\[ -q=\mathrm{proj}_{P_2}F \quad\Longleftrightarrow\quad q=-\,\mathrm{proj}_{P_2}F \]</div>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <div class="step-title">Projetar \(F\) — por linearidade, sem refazer tudo</div>
+                <p>\(F=f+(x^2-x-1)\), e a projeção é linear. O segundo pedaço já está em \(P_2\), então é sua própria projeção:</p>
+                <div class="eq-block">
+                  \[ \mathrm{proj}_{P_2}F=\underbrace{\tfrac95 x}_{\text{item (c)}}+\bigl(x^2-x-1\bigr)=x^2+\tfrac45 x-1 \]
+                </div>
+                <p class="dim">Conferindo pela conta direta: \(F\) nos nós vale \((1,0,0,5)\), e os coeficientes na base ortogonal saem \(\frac{6}{4}=\frac32\), \(\frac{8}{10}=\frac45\), \(\frac{9}{9}=1\), ou seja \(\frac32+\frac45x+1\cdot\left(x^2-\frac52\right)=x^2+\frac45x-1\). ✓</p>
+              </div>
+            </div>
+            <div class="final-answer">\(q=-\mathrm{proj}_{P_2}F=-x^2-\tfrac45x+1\) ⇒ \(a=-1,\quad b=-\tfrac45,\quad c=1\)</div>
+            <div class="q-idea"><b>A pegadinha é o sinal.</b> O enunciado escreve \(F+q\), não \(F-q\). Quem lê rápido projeta \(F\) e responde \(a=1,\;b=\frac45,\;c=-1\) — a resposta certa com todos os sinais trocados. Vale reescrever o somatório como \(\|F-(-q)\|^2\) antes de projetar.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="t3-2025" style="border-left:3px solid var(--amber)">
+        <div class="eyebrow">Provinha resolvida</div>
+        <h2>Provinha 3 · 12 de maio de 2025</h2>
+        <p>A versão mais longa: a mesma função é aproximada <b>duas vezes</b>, uma no produto interno discreto (4 pontos) e outra no contínuo (integral em \([-4,4]\)), para que o item (d) possa perguntar por que os dois resultados são diferentes.</p>
+        <div class="given-box">
+          <span><b>Função:</b> \(f(x)=\max\{0,\,x/2\}\)</span>
+          <span><b>Nós:</b> \(-4,\,-2,\,2,\,4\)</span>
+          <span><b>Produto interno (1):</b> \(\langle u,v\rangle=\int_{-4}^{4}u\,v\,dx\)</span>
+        </div>
+        <p class="dim">Valores nos nós: \(f(-4)=0,\;f(-2)=0,\;f(2)=1,\;f(4)=2\).</p>
+
+        <div class="q-card" style="margin-top:1.4rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item a · 2 pontos</span>Determine o polinômio \(g\) de grau \(\le2\) que minimiza \(\sum_{i=0}^{3}(f(x_i)-g(x_i))^2\).</span>
+            <span class="q-prova">T3 · 2025</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <div class="step-title">As somas</div>
+                <div class="table-wrap">
+                <table class="ntable">
+                  <thead><tr><th>\(x_i\)</th><th>\(y_i\)</th><th>\(x_i^2\)</th><th>\(x_i^3\)</th><th>\(x_i^4\)</th><th>\(x_iy_i\)</th><th>\(x_i^2y_i\)</th></tr></thead>
+                  <tbody>
+                    <tr><td>−4</td><td>0</td><td>16</td><td>−64</td><td>256</td><td>0</td><td>0</td></tr>
+                    <tr><td>−2</td><td>0</td><td>4</td><td>−8</td><td>16</td><td>0</td><td>0</td></tr>
+                    <tr><td>2</td><td>1</td><td>4</td><td>8</td><td>16</td><td>2</td><td>4</td></tr>
+                    <tr><td>4</td><td>2</td><td>16</td><td>64</td><td>256</td><td>8</td><td>32</td></tr>
+                    <tr class="hl"><td><b>Σ</b></td><td>3</td><td>40</td><td>0</td><td>544</td><td>10</td><td>36</td></tr>
+                  </tbody>
+                </table>
+                </div>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <div class="step-title">Sistema normal</div>
+                <div class="eq-block">
+                  \[ \begin{pmatrix}4&0&40\\0&40&0\\40&0&544\end{pmatrix}
+                     \begin{pmatrix}c_0\\c_1\\c_2\end{pmatrix}
+                     =\begin{pmatrix}3\\10\\36\end{pmatrix} \]
+                </div>
+                <p>A simetria dos nós desacopla \(c_1\): da segunda linha, \(40c_1=10\Rightarrow c_1=\tfrac14\). Sobra o \(2\times2\):</p>
+                <div class="eq-block">
+                  \[ \begin{cases}4c_0+40c_2=3\\ 40c_0+544c_2=36\end{cases}
+                     \;\Longrightarrow\; 10(3-40c_2)+544c_2=36 \;\Longrightarrow\; 144c_2=6 \;\Longrightarrow\; c_2=\tfrac{1}{24} \]
+                  \[ c_0=\frac{3-40/24}{4}=\frac{4/3}{4}=\tfrac13 \]
+                </div>
+              </div>
+            </div>
+            <div class="final-answer">\(\displaystyle g(x)=\frac13+\frac{x}{4}+\frac{x^2}{24}\)</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">itens b e c · 2 + 2 pontos</span>Gram-Schmidt para \(\psi_2\) (coeficiente de \(x^2\) igual a 1) e o polinômio \(h\) de grau 2 que melhor aproxima \(f\) segundo o produto interno contínuo.</span>
+            <span class="q-prova">T3 · 2025</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">b</span>
+              <div class="step-body">
+                <div class="step-title">Construir \(\psi_2\)</div>
+                <div class="eq-block">
+                  \[ \langle\psi_0,\psi_0\rangle=\int_{-4}^{4}1\,dx=8,\qquad
+                     \langle x^2,\psi_0\rangle=\int_{-4}^{4}x^2dx=\frac{x^3}{3}\Big|_{-4}^{4}=\frac{128}{3} \]
+                  \[ \langle x^2,\psi_1\rangle=\int_{-4}^{4}x^3dx=0 \quad(\text{integrando ímpar}) \]
+                </div>
+                <div class="eq-block">
+                  \[ \psi_2(x)=x^2-\frac{128/3}{8}\cdot1-0\cdot x=x^2-\frac{16}{3} \]
+                </div>
+                <p class="dim">Esse é o polinômio de Legendre de grau 2 reescalado para \([-4,4]\).</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">c</span>
+              <div class="step-body">
+                <div class="step-title">Projetar \(f\) na base \(\{\psi_0,\psi_1,\psi_2\}\)</div>
+                <p>Como \(f\) se anula em \([-4,0]\), toda integral com \(f\) vira uma integral em \([0,4]\) de \(x/2\). Usando as integrais fornecidas no enunciado:</p>
+                <div class="table-wrap">
+                <table class="ntable">
+                  <thead><tr><th>\(k\)</th><th>\(\langle f,\psi_k\rangle\)</th><th>\(\langle\psi_k,\psi_k\rangle\)</th><th>\(c_k\)</th></tr></thead>
+                  <tbody>
+                    <tr><td>0</td><td>\(\int_0^4\frac{x}{2}dx=4\)</td><td>8</td><td>1/2</td></tr>
+                    <tr><td>1</td><td>\(\int_0^4\frac{x^2}{2}dx=\frac{32}{3}\)</td><td>\(\int_{-4}^4x^2dx=\frac{128}{3}\)</td><td>1/4</td></tr>
+                    <tr><td>2</td><td>\(\int_0^4\frac{x}{2}\psi_2dx=\frac{32}{3}\)</td><td>\(\frac{8192}{45}\)</td><td>15/256</td></tr>
+                  </tbody>
+                </table>
+                </div>
+                <div class="eq-block">
+                  \[ h(x)=\tfrac12\psi_0+\tfrac14\psi_1+\tfrac{15}{256}\psi_2
+                        =\tfrac12+\tfrac{x}{4}+\tfrac{15}{256}\!\left(x^2-\tfrac{16}{3}\right) \]
+                </div>
+              </div>
+            </div>
+            <div class="final-answer">
+              \(h(x)=\dfrac12+\dfrac{x}{4}+\dfrac{15}{256}\left(x^2-\dfrac{16}{3}\right)\) &nbsp;=&nbsp;
+              \(\dfrac{3}{16}+\dfrac{x}{4}+\dfrac{15}{256}x^{2}\) &nbsp;(forma expandida)
+            </div>
+            <div class="q-idea"><b>Escreva as duas formas.</b> \(\tfrac12,\tfrac14,\tfrac{15}{256}\) são os coeficientes <b>na base \(\psi\)</b>; o termo constante na base \(1,x,x^2\) é \(\tfrac12-\tfrac{15}{256}\cdot\tfrac{16}{3}=\tfrac12-\tfrac{5}{16}=\tfrac{3}{16}\). Parar em \(\tfrac12+\tfrac14x+\tfrac{15}{256}x^2\) — misturando as duas bases — é o deslize mais comum desse item.</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">itens d e e · 2 + 2 pontos</span>Por que \(g\neq h\)? E qual o polinômio \(p\) de grau 2, com coeficiente líder 1, de menor norma induzida por (1)?</span>
+            <span class="q-prova">T3 · 2025</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">d</span>
+              <div class="step-body">
+                <div class="step-title">Os polinômios não são iguais — e não há por que serem</div>
+                <div class="table-wrap">
+                <table class="ntable">
+                  <thead><tr><th></th><th>\(g\) (discreto)</th><th>\(h\) (contínuo)</th></tr></thead>
+                  <tbody>
+                    <tr><td>constante</td><td>1/3 ≈ 0,3333</td><td>3/16 = 0,1875</td></tr>
+                    <tr><td>\(x\)</td><td>1/4</td><td>1/4</td></tr>
+                    <tr><td>\(x^2\)</td><td>1/24 ≈ 0,04167</td><td>15/256 ≈ 0,05859</td></tr>
+                  </tbody>
+                </table>
+                </div>
+                <p><b>Minimizam normas diferentes.</b> \(g\) minimiza o erro apenas nos quatro pontos \(x_0,\dots,x_3\) — o que acontece entre eles é irrelevante para o critério. \(h\) minimiza o erro integrado em todo \([-4,4]\), dando peso a cada ponto do intervalo. São duas projeções de \(f\) em \(P_2\), mas segundo produtos internos distintos, logo sobre "ângulos" distintos: não há razão para coincidirem.</p>
+                <p class="dim">Os coeficientes de \(x\) coincidem por acaso estrutural: tanto a soma quanto a integral são simétricas, e nos dois casos a componente ímpar de \(f\) projetada em \(x\) dá o mesmo \(1/4\).</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">e</span>
+              <div class="step-body">
+                <div class="step-title">Menor norma com coeficiente líder 1</div>
+                <p>Escreva \(p(x)=x^2+a_1x+a_0=x^2-q(x)\), com \(q(x)=-a_1x-a_0\in P_1\) livre. Então</p>
+                <div class="eq-block">\[ \|p\|^2=\|x^2-q\|^2 \]</div>
+                <p>e minimizar isso sobre todo \(q\in P_1\) é, por definição, projetar \(x^2\) em \(P_1\). O mínimo é atingido em \(q=\mathrm{proj}_{P_1}x^2\), e o que sobra é justamente o que Gram-Schmidt produz:</p>
+                <div class="eq-block">\[ p=x^2-\mathrm{proj}_{P_1}x^2=\psi_2 \]</div>
+              </div>
+            </div>
+            <div class="final-answer">\(p(x)=\psi_2(x)=x^2-\dfrac{16}{3}\)</div>
+            <div class="q-idea"><b>Essa é a propriedade que define os polinômios ortogonais:</b> entre todos os polinômios mônicos de grau \(n\), o \(n\)-ésimo polinômio ortogonal é o de menor norma. É o mesmo princípio que, com o produto interno de Chebyshev, dá os nós que minimizam o erro de interpolação no módulo 04 — então vale guardar o argumento, ele reaparece.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="ep">
+        <div class="eyebrow">No EP</div>
+        <h2>As rotinas em Python</h2>
+        <div class="pyblock"><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> <span class="fn">mmq_normal</span>(x, y, grau):
+    <span class="st">"""Via sistema normal. Simples, mas mal condicionado para grau alto."""</span>
+    A = np.vander(x, grau+<span class="nu">1</span>, increasing=<span class="kw">True</span>)      <span class="cm"># colunas 1, x, x^2, ...</span>
+    <span class="kw">return</span> np.linalg.solve(A.T @ A, A.T @ y)
+
+<span class="kw">def</span> <span class="fn">gram_schmidt</span>(x, grau):
+    <span class="st">"""Base ortogonal nos nos x: devolve G[k] = g_k avaliado em x."""</span>
+    G = []
+    <span class="kw">for</span> k <span class="kw">in</span> <span class="fn">range</span>(grau+<span class="nu">1</span>):
+        v = x**k
+        <span class="kw">for</span> g <span class="kw">in</span> G:
+            v = v - (v @ g)/(g @ g) * g              <span class="cm"># subtrai a projecao</span>
+        G.append(v)
+    <span class="kw">return</span> np.array(G)
+
+<span class="kw">def</span> <span class="fn">mmq_ortogonal</span>(x, y, grau):
+    <span class="st">"""Mesma resposta, sem resolver sistema nenhum."""</span>
+    G = gram_schmidt(x, grau)
+    c = np.array([(y @ g)/(g @ g) <span class="kw">for</span> g <span class="kw">in</span> G])
+    <span class="kw">return</span> c, G, c @ G                             <span class="cm"># coefs, base, ajuste nos nos</span>
+
+<span class="cm"># erro quadratico por Pitagoras, sem avaliar o ajuste:</span>
+<span class="cm">#   ||f - phi||^2 = ||y||^2 - sum_k <y,g_k>^2 / <g_k,g_k></span>
+</div>
+        <div class="callout">
+          <b>Teste de mesa:</b> com <code>x = [-2,-1,1,2]</code> e <code>y = [-4,-1,1,4]</code> (a provinha de 2026), <code>gram_schmidt</code> deve devolver \(g_2\) valendo \((1{,}5;-1{,}5;-1{,}5;1{,}5)\) nos nós e os coeficientes \((0;\,1{,}8;\,0)\). Com <code>x = [-4,-2,2,4]</code>, <code>y = [0,0,1,2]</code> (2025), o ajuste de grau 2 deve dar \((1/3;\,1/4;\,1/24)\) — e <code>np.polyfit(x, y, 2)</code> precisa concordar.
+        </div>
+      </section>
+
+      <a class="next-module" href="modulo-04.html">
+        <span>
+          <span class="nm-label">Próximo módulo</span>
+          <span class="nm-title">04 · Interpolação polinomial</span>
+        </span>
+        <span class="nm-arrow">→</span>
+      </a>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> enunciado das provinhas T3-2025 e T3-2026 (e a resolução manuscrita de T3-2025)</span>
+        <span><i class="k-ext"></i> teoria, deduções e valores numéricos recalculados aqui</span>
+      </div>
+      <p class="foot-note">MAP3122 · Módulo 03 — Mínimos quadrados</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

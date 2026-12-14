@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 02 · Sistemas lineares — MAP3122</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">MAP 3122</a></div>
+    <div class="brand-sub">Cálculo Numérico<br>Escola Politécnica da USP<br>Prof. Lucas Franceschini</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Módulo 02 · Sistemas lineares</span>
+      </div>
+      <div class="tabs">
+        <a href="#gauss">Eliminação</a>
+        <a href="#pivot">Pivotamento</a>
+        <a href="#permuta">Vetor p</a>
+        <a href="#lu">LU</a>
+        <a href="#det">Determinante</a>
+        <a href="#inversa">Inversa</a>
+        <a href="#cond">Condicionamento</a>
+        <a href="#t2-2026">Provinha 2026</a>
+        <a href="#t2-2025">Provinha 2025</a>
+        <a href="#ep">No EP</a>
+      </div>
+    </nav>
+
+    <header class="hero solo">
+      <div class="hero-text">
+        <div class="eyebrow">Módulo 02 · tópico 2 da lista · provinha 2</div>
+        <h1><span class="tone-a">Eliminar é a parte cara.</span> <span class="tone-b">Depois dela, tudo é retrossubstituição.</span></h1>
+        <p class="hero-sub">A ideia central do módulo cabe numa frase: a eliminação de Gauss custa \(O(n^3)\) e só depende de \(A\); resolver para cada novo lado direito custa \(O(n^2)\). É por isso que se guardam os multiplicadores e o vetor de permutação — com eles você resolve \(A\mathbf{x}=\mathbf{c}\) para qualquer \(\mathbf{c}\), tira cada coluna da inversa e lê o determinante, tudo de graça. As duas provinhas cobraram exatamente essas quatro coisas.</p>
+        <div class="hero-meta">
+          <span><b>Provinha</b>2 de 6 · 50 min · 1 questão</span>
+          <span><b>Caiu em</b>02/abr/2025 e 25/mar/2026</span>
+          <span><b>Previsão 2027</b>25/fev</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================ -->
+      <section class="panel" id="gauss">
+        <div class="eyebrow">O método</div>
+        <h2>Eliminação de Gauss</h2>
+        <p>Zera a parte abaixo da diagonal, coluna por coluna, usando operações elementares que não mudam a solução. Na etapa \(k\), para cada linha \(i>k\):</p>
+        <div class="eq-block">
+          \[ m_{ik}=\frac{a^{(k)}_{ik}}{a^{(k)}_{kk}}\;,\qquad
+             a^{(k+1)}_{ij}=a^{(k)}_{ij}-m_{ik}\,a^{(k)}_{kj}\;,\qquad
+             b^{(k+1)}_{i}=b^{(k)}_{i}-m_{ik}\,b^{(k)}_{k} \]
+        </div>
+        <p>No fim sobra \(U\mathbf{x}=\tilde{\mathbf{b}}\) com \(U\) triangular superior, resolvido de baixo para cima:</p>
+        <div class="eq-block">
+          \[ x_n=\frac{\tilde b_n}{u_{nn}},\qquad
+             x_i=\frac{1}{u_{ii}}\left(\tilde b_i-\sum_{j=i+1}^{n}u_{ij}x_j\right),\quad i=n-1,\dots,1 \]
+        </div>
+
+        <div class="callout">
+          <b>Custo:</b> a eliminação gasta \(\sim\frac{2n^3}{3}\) operações; cada retrossubstituição, \(\sim n^2\). Para \(n=1000\) a diferença é de um fator mil. Toda a engenharia do módulo — guardar \(m_{ik}\), guardar \(\mathbf p\), fatorar \(LU\) — existe para não repetir a parte de \(n^3\).
+        </div>
+
+        <div class="callout warn">
+          <b>O detalhe de armazenamento que a prova usa:</b> o lugar de \(a_{ik}\) fica zerado por construção, então o multiplicador \(m_{ik}\) é guardado <b>ali mesmo</b>. A matriz final contém \(U\) acima da diagonal e os \(m_{ik}\) abaixo. Quando o enunciado diz "armazenando na matriz os multiplicadores", é disso que ele fala — e é o que permite resolver um novo \(\mathbf b\) depois.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="pivot">
+        <div class="eyebrow">Por que trocar linhas</div>
+        <h2>Pivotamento parcial (condensação pivotal)</h2>
+        <p>Na etapa \(k\), antes de eliminar, troque a linha \(k\) com a linha \(r\ge k\) que tiver o <b>maior \(|a_{ik}|\)</b> na coluna \(k\).</p>
+        <div class="eq-block">
+          \[ r=\arg\max_{i\ge k}\,\bigl|a^{(k)}_{ik}\bigr|\;\Longrightarrow\; |m_{ik}|=\left|\frac{a_{ik}}{a_{rk}}\right|\le 1 \]
+        </div>
+        <p>Dois motivos, um obrigatório e um numérico:</p>
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag red">Obrigatório</span>
+            <p>Se o pivô for <b>zero</b>, a eliminação simplesmente para. Trocar linhas é a única saída — e se não houver nenhuma linha com entrada não nula naquela coluna, a matriz é singular.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">Numérico</span>
+            <p>Se o pivô for <b>muito pequeno</b>, os multiplicadores ficam enormes e amplificam os erros de arredondamento das linhas de baixo. Com pivotamento parcial, \(|m_{ik}|\le1\): nenhum erro é ampliado.</p>
+          </div>
+        </div>
+
+        <div class="src-block src-ext">
+          <span class="src-kicker">Exemplo mínimo de por que isso importa</span>
+          <p>Com 3 algarismos significativos, o sistema \(\;10^{-4}x_1+x_2=1,\;\;x_1+x_2=2\;\) resolvido <b>sem</b> pivotamento dá \(m_{21}=10^4\), \(a_{22}=1-10^4\approx-10^4\), e devolve \(x_1=0\) — erro de 100%. Com pivotamento (trocando as linhas), sai \(x_1\approx x_2\approx1\), correto. A matriz não é mal condicionada; o algoritmo é que era.</p>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="permuta">
+        <div class="eyebrow">O item que separa a turma</div>
+        <h2>O vetor de permutação \(\mathbf p\) e um novo lado direito</h2>
+        <p>\(p_k\) guarda com qual linha a linha \(k\) foi trocada na etapa \(k\). Com \(\mathbf p\) e os \(m_{ik}\) você reconstrói <b>toda</b> a eliminação sobre qualquer vetor novo, sem tocar na matriz. O procedimento, na ordem exata:</p>
+
+        <div class="src-block src-prof">
+          <span class="src-kicker">Algoritmo — substituição direta com permutação</span>
+          <p>Para \(k=1,\dots,n-1\):</p>
+          <p><b>1.</b> troque \(b_k \leftrightarrow b_{p_k}\);<br>
+             <b>2.</b> para cada \(i>k\): \(\;b_i \leftarrow b_i - m_{ik}\,b_k\).</p>
+          <p>Depois, retrossubstitua em \(U\).</p>
+        </div>
+
+        <div class="callout trap">
+          <b>O erro clássico:</b> fazer todas as trocas primeiro e depois todos os multiplicadores. Não funciona — a troca da etapa 2 acontece <em>depois</em> da eliminação da coluna 1 e mexe em entradas que já foram modificadas. Troque e elimine, etapa por etapa, intercalado.
+        </div>
+
+        <p>Esse mesmo algoritmo responde três perguntas diferentes, e as provinhas pediram as três:</p>
+        <div class="card-grid three">
+          <div class="card"><span class="tag">\(\mathbf b\) qualquer</span><p>Rode com o novo \(\mathbf b\). Custo \(O(n^2)\).</p></div>
+          <div class="card"><span class="tag">coluna \(j\) de \(A^{-1}\)</span><p>Rode com \(\mathbf b=\mathbf e_j\), o \(j\)-ésimo vetor canônico.</p></div>
+          <div class="card"><span class="tag">\(\det A\)</span><p>Nem precisa de \(\mathbf b\): leia a diagonal de \(U\).</p></div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="lu">
+        <div class="eyebrow">A mesma coisa, outro nome</div>
+        <h2>Fatoração LU</h2>
+        <p>Os multiplicadores guardados <em>são</em> a matriz \(L\). Sem pivotamento, a eliminação produz</p>
+        <div class="eq-block">
+          \[ A=LU,\qquad
+             L=\begin{pmatrix}1&&&\\ m_{21}&1&&\\ \vdots&&\ddots&\\ m_{n1}&\cdots&m_{n,n-1}&1\end{pmatrix},\qquad
+             U=\text{triangular superior} \]
+        </div>
+        <p>Com pivotamento parcial, as trocas entram numa matriz de permutação \(P\):</p>
+        <div class="eq-block">\[ PA=LU \]</div>
+        <p>e resolver \(A\mathbf x=\mathbf b\) vira dois sistemas triangulares: \(L\mathbf y=P\mathbf b\) (para a frente) e depois \(U\mathbf x=\mathbf y\) (para trás).</p>
+
+        <h3>LU de uma matriz \(2\times2\) — o item (e) de 2026</h3>
+        <p>Impondo \(A=LU\) com \(L\) unitária:</p>
+        <div class="eq-block">
+          \[ \begin{pmatrix}a&b\\ c&d\end{pmatrix}
+             =\begin{pmatrix}1&0\\ x&1\end{pmatrix}\begin{pmatrix}y&z\\ 0&w\end{pmatrix}
+             =\begin{pmatrix}y&z\\ xy&xz+w\end{pmatrix} \]
+        </div>
+        <p>Comparando entrada a entrada, na ordem: \(y=a\), \(z=b\), \(x=c/a\) (precisa de \(a\neq0\)) e \(w=d-xz=d-\dfrac{bc}{a}\).</p>
+        <div class="callout">
+          <b>Repare no que \(w\) é:</b> \(d-bc/a=\dfrac{ad-bc}{a}=\dfrac{\det A}{a}\). Então \(\det A = y\,w\) — o produto da diagonal de \(U\), exatamente a regra geral do próximo bloco. E a hipótese \(a\neq0\) é a hipótese de que a eliminação roda <em>sem</em> pivotamento.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="det">
+        <div class="eyebrow">Barato</div>
+        <h2>Determinante pela eliminação</h2>
+        <p>Operações do tipo "linha \(i\) menos múltiplo da linha \(k\)" não alteram o determinante; cada troca de linhas inverte o sinal. Logo:</p>
+        <div class="eq-block">
+          \[ \det A=(-1)^{t}\prod_{i=1}^{n}u_{ii},\qquad t=\text{número de trocas efetivamente realizadas} \]
+        </div>
+        <div class="callout warn">
+          <b>Conte as trocas, não as etapas.</b> \(p_k=k\) significa que <b>não houve</b> troca na etapa \(k\). Em T2-2026, \(p_1=2\) e \(p_2=3\): duas trocas de verdade, \((-1)^2=+1\). Esquecer o sinal é a forma mais comum de errar um item que, fora isso, é só multiplicar três números.
+        </div>
+        <p class="dim">Calcular \(\det A\) por cofatores custa \(O(n!)\); por eliminação, \(O(n^3)\) — e você já fez a eliminação de qualquer jeito. Para \(n=20\) isso é a diferença entre instantâneo e impossível.</p>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="inversa">
+        <div class="eyebrow">Coluna a coluna</div>
+        <h2>Inversa</h2>
+        <p>Por definição \(AA^{-1}=I\). Olhando coluna por coluna, se \(\mathbf v_j\) é a \(j\)-ésima coluna de \(A^{-1}\), então</p>
+        <div class="eq-block">\[ A\,\mathbf v_j=\mathbf e_j \]</div>
+        <p>Ou seja: cada coluna da inversa é a solução de um sistema com o vetor canônico no lado direito. Com a eliminação já feita, cada coluna custa \(O(n^2)\).</p>
+        <div class="callout trap">
+          <b>Nunca inverta para resolver.</b> Calcular \(A^{-1}\) e multiplicar custa \(n\) sistemas (\(O(n^3)\)) mais um produto, e é numericamente pior que resolver direto. A inversa só se calcula quando ela própria é o objeto de interesse — e, mesmo assim, raramente. Os enunciados pedem <b>uma</b> coluna, não a inversa inteira: é intencional.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="cond">
+        <div class="eyebrow">Quando a matriz é o problema</div>
+        <h2>Condicionamento</h2>
+        <p>Pivotamento resolve o problema do <em>algoritmo</em>. Existe um outro, do <em>problema</em>: matrizes para as quais uma perturbação minúscula em \(\mathbf b\) muda muito \(\mathbf x\). A medida é o número de condição</p>
+        <div class="eq-block">
+          \[ \kappa(A)=\|A\|\,\|A^{-1}\|\;\ge\;1,\qquad
+             \frac{\|\delta\mathbf x\|}{\|\mathbf x\|}\;\le\;\kappa(A)\,\frac{\|\delta\mathbf b\|}{\|\mathbf b\|} \]
+        </div>
+        <p>Regra de bolso: se \(\kappa(A)\approx10^{p}\), você perde cerca de \(p\) algarismos significativos. Com \(\kappa=10^{8}\) e dupla precisão (~16 dígitos), sobram uns 8.</p>
+        <div class="callout">
+          <b>Sinal de alerta na prova:</b> determinante pequeno <em>não</em> é sinal de mau condicionamento (basta multiplicar a matriz por \(10^{-3}\) para o determinante despencar sem nada piorar). O sintoma de verdade é um pivô que fica minúsculo <b>depois</b> do pivotamento, ou linhas quase proporcionais.
+        </div>
+        <p class="dim">Também fazem parte do módulo, em menor peso: fatoração de Cholesky \(A=LL^{T}\) para \(A\) simétrica positiva definida (metade do custo, sem precisar de pivotamento), e os métodos iterativos de Jacobi e Gauss-Seidel com os critérios das linhas e de Sassenfeld. Nenhum dos dois apareceu nas provinhas de 2025 e 2026.</p>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="t2-2026" style="border-left:3px solid var(--amber)">
+        <div class="eyebrow">Provinha resolvida</div>
+        <h2>Provinha 2 · 25 de março de 2026</h2>
+        <p>O enunciado entrega a eliminação <b>já feita</b> e pede as quatro coisas que ela permite. Aritmética exata, com frações.</p>
+        <div class="given-box">
+          <span><b>Após eliminar a 1ª coluna:</b> \(\left(\begin{smallmatrix}4&4&-6\\0&1&4\\0&0&1\end{smallmatrix}\middle|\begin{smallmatrix}2\\-2\\2\end{smallmatrix}\right)\)</span>
+          <span><b>Multiplicadores:</b> \(m_{21}=0{,}5\), \(m_{31}=-0{,}5\), \(m_{32}=0\)</span>
+          <span><b>Permutação:</b> \(p_1=2\), \(p_2=3\)</span>
+        </div>
+
+        <div class="q-card" style="margin-top:1.4rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item a · 2,5 pontos</span>Determine a solução do sistema linear \(A\mathbf x=\mathbf b\).</span>
+            <span class="q-prova">T2 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <p>O lado direito já está transformado — nada de trocas aqui, só retrossubstituição em \(U\mathbf x=\tilde{\mathbf b}\):</p>
+            <div class="eq-block">
+              \[ x_3=\frac{2}{1}=2 \]
+              \[ x_2+4(2)=-2 \;\Longrightarrow\; x_2=-10 \]
+              \[ 4x_1+4(-10)-6(2)=2 \;\Longrightarrow\; 4x_1=2+40+12=54 \;\Longrightarrow\; x_1=\tfrac{27}{2} \]
+            </div>
+            <div class="final-answer">\(\mathbf x=\left(\tfrac{27}{2},\,-10,\,2\right)^{T}\)</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item b · 2,5 pontos</span>Resolva \(A\mathbf x=\mathbf c\) com \(\mathbf c=(1,0,1)^T\).</span>
+            <span class="q-prova">T2 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <p class="dim">Aqui está o coração da prova: o novo lado direito tem de passar pela <b>mesma</b> sequência de trocas e multiplicadores, intercaladas.</p>
+            <div class="solve-step">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <div class="step-title">Etapa 1 — troca \(p_1=2\), depois \(m_{21},m_{31}\)</div>
+                <div class="eq-block">
+                  \[ \mathbf c=\begin{pmatrix}1\\0\\1\end{pmatrix}
+                     \xrightarrow{\;c_1\leftrightarrow c_2\;}\begin{pmatrix}0\\1\\1\end{pmatrix}
+                     \xrightarrow{\;c_2-\frac12 c_1,\;\;c_3+\frac12 c_1\;}\begin{pmatrix}0\\1-\frac12(0)\\1+\frac12(0)\end{pmatrix}
+                     =\begin{pmatrix}0\\1\\1\end{pmatrix} \]
+                </div>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <div class="step-title">Etapa 2 — troca \(p_2=3\), depois \(m_{32}=0\)</div>
+                <div class="eq-block">
+                  \[ \begin{pmatrix}0\\1\\1\end{pmatrix}\xrightarrow{\;c_2\leftrightarrow c_3\;}\begin{pmatrix}0\\1\\1\end{pmatrix}
+                     \xrightarrow{\;c_3-0\cdot c_2\;}\begin{pmatrix}0\\1\\1\end{pmatrix}=\tilde{\mathbf c} \]
+                </div>
+                <p class="dim">Com \(m_{32}=0\) a segunda eliminação não faz nada — mas a troca de linhas acontece de qualquer forma. Aqui ela é invisível porque \(c_2=c_3\); num outro vetor não seria.</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">3</span>
+              <div class="step-body">
+                <div class="step-title">Retrossubstituição</div>
+                <div class="eq-block">
+                  \[ x_3=1;\quad x_2+4(1)=1\Rightarrow x_2=-3;\quad 4x_1+4(-3)-6(1)=0\Rightarrow x_1=\tfrac{18}{4}=\tfrac92 \]
+                </div>
+              </div>
+            </div>
+            <div class="final-answer">\(\mathbf x=\left(\tfrac92,\,-3,\,1\right)^{T}\)</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item c · 2 pontos</span>Determine a segunda coluna de \(A^{-1}\).</span>
+            <span class="q-prova">T2 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <p>Segunda coluna de \(A^{-1}\) = solução de \(A\mathbf v=\mathbf e_2=(0,1,0)^T\). Mesmo procedimento:</p>
+            <div class="eq-block">
+              \[ \begin{pmatrix}0\\1\\0\end{pmatrix}
+                 \xrightarrow{\;\text{troca }1\leftrightarrow2\;}\begin{pmatrix}1\\0\\0\end{pmatrix}
+                 \xrightarrow{\;b_2-\frac12 b_1,\;b_3+\frac12 b_1\;}\begin{pmatrix}1\\-\frac12\\ \frac12\end{pmatrix}
+                 \xrightarrow{\;\text{troca }2\leftrightarrow3\;}\begin{pmatrix}1\\ \frac12\\ -\frac12\end{pmatrix}
+                 \xrightarrow{\;b_3-0\cdot b_2\;}\begin{pmatrix}1\\ \frac12\\ -\frac12\end{pmatrix} \]
+            </div>
+            <p>Retrossubstituindo:</p>
+            <div class="eq-block">
+              \[ v_3=-\tfrac12;\quad v_2+4\!\left(-\tfrac12\right)=\tfrac12\Rightarrow v_2=\tfrac52;\quad
+                 4v_1+4\!\left(\tfrac52\right)-6\!\left(-\tfrac12\right)=1\Rightarrow 4v_1=-12\Rightarrow v_1=-3 \]
+            </div>
+            <div class="final-answer">Segunda coluna de \(A^{-1}\): \(\left(-3,\;\tfrac52,\;-\tfrac12\right)^{T}\)</div>
+            <div class="q-idea"><b>Repare na troca que agora importa:</b> em (b) o vetor tinha \(c_2=c_3\) e a segunda permuta não mudou nada. Aqui ela troca \(-\frac12\) com \(\frac12\) — pulando essa troca você retrossubstitui \(\left(1,-\frac12,\frac12\right)\) e obtém \(\left(\frac72,-\frac52,\frac12\right)\), errado nas três entradas.</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">itens d e e · 2 + 2 pontos</span>Calcule \(\det A\); e mostre que, se \(a\neq0\), toda \(A\in\mathbb{R}^{2\times2}\) admite \(A=LU\) com \(L\) unitária.</span>
+            <span class="q-prova">T2 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">d</span>
+              <div class="step-body">
+                <div class="step-title">Determinante</div>
+                <p>Trocas efetivas: \(p_1=2\neq1\) (uma) e \(p_2=3\neq2\) (outra) ⇒ \(t=2\).</p>
+                <div class="eq-block">\[ \det A=(-1)^{2}\cdot u_{11}u_{22}u_{33}=(+1)\cdot 4\cdot 1\cdot 1=4 \]</div>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">e</span>
+              <div class="step-body">
+                <div class="step-title">LU de uma 2×2</div>
+                <div class="eq-block">
+                  \[ \begin{pmatrix}1&0\\x&1\end{pmatrix}\begin{pmatrix}y&z\\0&w\end{pmatrix}
+                     =\begin{pmatrix}y&z\\xy&xz+w\end{pmatrix}
+                     \stackrel{!}{=}\begin{pmatrix}a&b\\c&d\end{pmatrix} \]
+                </div>
+                <p>Igualando na ordem \((1,1),(1,2),(2,1),(2,2)\):</p>
+                <div class="eq-block">
+                  \[ y=a,\qquad z=b,\qquad x=\frac{c}{a},\qquad w=d-xz=d-\frac{bc}{a} \]
+                </div>
+                <p>Cada passo determina uma incógnita sem ambiguidade, e o único divisor é \(a\). Portanto, se \(a\neq0\) a fatoração existe e é <b>única</b>.</p>
+              </div>
+            </div>
+            <div class="final-answer">\(\det A=4\); e \(y=a,\;z=b,\;x=c/a,\;w=(ad-bc)/a\).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="t2-2025" style="border-left:3px solid var(--amber)">
+        <div class="eyebrow">Provinha resolvida</div>
+        <h2>Provinha 2 · 02 de abril de 2025</h2>
+        <p>Mesmas perguntas, caminho inverso: aqui <b>você</b> faz a eliminação — e com <b>dois algarismos significativos</b> em cada operação. O ponto da prova é ver o erro de arredondamento nascer.</p>
+        <div class="given-box">
+          <span>\(A=\begin{pmatrix}4&-3&2\\-5&3&-6\\3&2&4\end{pmatrix}\)</span>
+          <span>\(\mathbf b=(7,\;14,\;8)^{T}\)</span>
+        </div>
+
+        <div class="q-card" style="margin-top:1.4rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item a · 2 pontos</span>Calcule \(\det A\) de forma exata. O sistema possui solução? Ela é única?</span>
+            <span class="q-prova">T2 · 2025</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <p>Cofatores pela primeira linha:</p>
+            <div class="eq-block">
+              \[ \det A = 4\begin{vmatrix}3&-6\\2&4\end{vmatrix}
+                        -(-3)\begin{vmatrix}-5&-6\\3&4\end{vmatrix}
+                        +2\begin{vmatrix}-5&3\\3&2\end{vmatrix} \]
+              \[ = 4(12+12)+3(-20+18)+2(-10-9)=96-6-38=52 \]
+            </div>
+            <div class="final-answer">\(\det A=52\neq0\) ⇒ \(A\) é inversível ⇒ o sistema tem solução e ela é <b>única</b>.</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">itens b, c, d · 2 pontos cada</span>Eliminação de Gauss com condensação pivotal (armazenando \(m_{ik}\) e \(\mathbf p\)); solução do sistema; determinante via \(U\). Tudo com dois algarismos significativos.</span>
+            <span class="q-prova">T2 · 2025</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <div class="step-title">Etapa 1 — pivô \(|-5|\) é o maior da coluna 1 ⇒ \(p_1=2\)</div>
+                <div class="eq-block">
+                  \[ \left(\begin{array}{ccc|c}-5&3&-6&14\\ 4&-3&2&7\\ 3&2&4&8\end{array}\right)
+                     \qquad m_{21}=\frac{4}{-5}=-0{,}80,\quad m_{31}=\frac{3}{-5}=-0{,}60 \]
+                </div>
+                <p>Linha 2: \(-3-(-0{,}8)(3)=-0{,}60\); \(\;2-(-0{,}8)(-6)=-2{,}8\); \(\;7-(-0{,}8)(14)=18{,}2\to \mathbf{18}\).</p>
+                <p>Linha 3: \(2-(-0{,}6)(3)=3{,}8\); \(\;4-(-0{,}6)(-6)=0{,}40\); \(\;8-(-0{,}6)(14)=16{,}4\to \mathbf{16}\).</p>
+                <div class="eq-block">
+                  \[ \left(\begin{array}{ccc|c}-5&3&-6&14\\ 0&-0{,}60&-2{,}8&18\\ 0&3{,}8&0{,}40&16\end{array}\right) \]
+                </div>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <div class="step-title">Etapa 2 — pivô \(|3{,}8|>|-0{,}60|\) ⇒ \(p_2=3\)</div>
+                <div class="eq-block">\[ m_{32}=\frac{-0{,}60}{3{,}8}=-0{,}1578\ldots\to-0{,}16 \]</div>
+                <p>Linha 3: \(-2{,}8-(-0{,}16)(0{,}40)=-2{,}8+0{,}064=-2{,}736\to\mathbf{-2{,}7}\); \(\;18-(-0{,}16)(16)=18+2{,}56=20{,}56\to\mathbf{21}\).</p>
+                <div class="eq-block">
+                  \[ U=\left(\begin{array}{ccc|c}-5&3&-6&14\\ 0&3{,}8&0{,}40&16\\ 0&0&-2{,}7&21\end{array}\right),
+                     \qquad \mathbf p=(2,\,3),\quad t=2\ \text{trocas} \]
+                </div>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">3</span>
+              <div class="step-body">
+                <div class="step-title">Retrossubstituição (item c)</div>
+                <div class="eq-block">
+                  \[ x_3=\frac{21}{-2{,}7}=-7{,}777\ldots\to-7{,}8 \]
+                  \[ x_2=\frac{16-(0{,}40)(-7{,}8)}{3{,}8}=\frac{16+3{,}1}{3{,}8}=\frac{19}{3{,}8}=5{,}0 \]
+                  \[ x_1=\frac{14-3(5{,}0)-(-6)(-7{,}8)}{-5}=\frac{14-15-47}{-5}=\frac{-48}{-5}=9{,}6 \]
+                </div>
+                <div class="table-wrap">
+                <table class="ntable">
+                  <thead><tr><th></th><th>2 algarismos</th><th>exato</th><th>erro relativo</th></tr></thead>
+                  <tbody>
+                    <tr><td>\(x_1\)</td><td>9,6</td><td>122/13 = 9,38462</td><td class="bad">2,3 %</td></tr>
+                    <tr><td>\(x_2\)</td><td>5,0</td><td>133/26 = 5,11538</td><td class="bad">2,3 %</td></tr>
+                    <tr><td>\(x_3\)</td><td>−7,8</td><td>−395/52 = −7,59615</td><td class="bad">2,7 %</td></tr>
+                  </tbody>
+                </table>
+                </div>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">4</span>
+              <div class="step-body">
+                <div class="step-title">Determinante via \(U\) (item d)</div>
+                <div class="eq-block">
+                  \[ \det A=(-1)^{2}(-5)(3{,}8)(-2{,}7)=(-19)(-2{,}7)=51{,}3\to \mathbf{51} \]
+                </div>
+                <p>Contra o valor exato \(52\) do item (a): erro de 1,9%. <b>Esse é o ponto da questão</b> — o enunciado pergunta explicitamente se o resultado "é comparável ao obtido na questão (a)". A resposta é: é da mesma ordem, mas não igual, e a diferença é inteiramente erro de arredondamento acumulado em seis operações com dois dígitos.</p>
+              </div>
+            </div>
+            <div class="final-answer">\(\mathbf x\approx(9{,}6;\;5{,}0;\;-7{,}8)\) &nbsp;·&nbsp; \(\det A\approx 51\) (exato: 52)</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item e · 2 pontos</span>Calcule a primeira coluna de \(A^{-1}\), com dois algarismos significativos.</span>
+            <span class="q-prova">T2 · 2025</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <p>Resolver \(A\mathbf v=\mathbf e_1=(1,0,0)^T\) reaproveitando \(U\), \(\mathbf p\) e os \(m_{ik}\):</p>
+            <div class="eq-block">
+              \[ \begin{pmatrix}1\\0\\0\end{pmatrix}
+                 \xrightarrow{\;p_1=2\;}\begin{pmatrix}0\\1\\0\end{pmatrix}
+                 \xrightarrow{\;b_i-m_{i1}b_1,\ b_1=0\;}\begin{pmatrix}0\\1\\0\end{pmatrix}
+                 \xrightarrow{\;p_2=3\;}\begin{pmatrix}0\\0\\1\end{pmatrix}
+                 \xrightarrow{\;b_3-m_{32}b_2,\ b_2=0\;}\begin{pmatrix}0\\0\\1\end{pmatrix} \]
+            </div>
+            <p class="dim">Como \(b_1=0\) após a primeira troca, os multiplicadores não têm efeito aqui — mas as duas trocas, sim: elas levam o 1 da primeira para a terceira posição.</p>
+            <div class="eq-block">
+              \[ v_3=\frac{1}{-2{,}7}=-0{,}37 \]
+              \[ v_2=\frac{0-(0{,}40)(-0{,}37)}{3{,}8}=\frac{0{,}15}{3{,}8}=0{,}039 \]
+              \[ v_1=\frac{0-3(0{,}039)-(-6)(-0{,}37)}{-5}=\frac{-0{,}12-2{,}2}{-5}=\frac{-2{,}3}{-5}=0{,}46 \]
+            </div>
+            <div class="table-wrap">
+            <table class="ntable">
+              <thead><tr><th></th><th>2 algarismos</th><th>exato</th></tr></thead>
+              <tbody>
+                <tr><td>\(v_1\)</td><td>0,46</td><td>6/13 = 0,46154</td></tr>
+                <tr><td>\(v_2\)</td><td>0,039</td><td>1/26 = 0,038462</td></tr>
+                <tr><td>\(v_3\)</td><td>−0,37</td><td>−19/52 = −0,36538</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <div class="final-answer">Primeira coluna de \(A^{-1}\approx(0{,}46;\;0{,}039;\;-0{,}37)^{T}\)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="ep">
+        <div class="eyebrow">No EP</div>
+        <h2>A rotina em Python</h2>
+        <p>Uma função faz a eliminação e guarda tudo na própria matriz; outra consome esse resultado para qualquer lado direito. Com as duas você responde a provinha inteira.</p>
+
+        <div class="pyblock"><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> <span class="fn">elimina</span>(A):
+    <span class="st">"""Gauss com pivotamento parcial, in-place.
+    Devolve (LU, p, trocas): U acima da diagonal, m_ik abaixo."""</span>
+    A = A.astype(<span class="fn">float</span>).copy(); n = <span class="fn">len</span>(A); p = np.arange(n); trocas = <span class="nu">0</span>
+    <span class="kw">for</span> k <span class="kw">in</span> <span class="fn">range</span>(n-<span class="nu">1</span>):
+        r = k + np.argmax(<span class="fn">abs</span>(A[k:, k]))          <span class="cm"># pivotamento parcial</span>
+        <span class="kw">if</span> <span class="fn">abs</span>(A[r, k]) &lt; <span class="nu">1e-14</span>:
+            <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="st">"matriz singular"</span>)
+        <span class="kw">if</span> r != k:
+            A[[k, r]] = A[[r, k]]; p[k] = r; trocas += <span class="nu">1</span>
+        <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(k+<span class="nu">1</span>, n):
+            A[i, k] /= A[k, k]                       <span class="cm"># guarda m_ik no lugar do zero</span>
+            A[i, k+<span class="nu">1</span>:] -= A[i, k] * A[k, k+<span class="nu">1</span>:]
+    <span class="kw">return</span> A, p, trocas
+
+<span class="kw">def</span> <span class="fn">resolve</span>(LU, p, b):
+    <span class="st">"""Substituicao direta (com as trocas) + retrossubstituicao. O(n^2)."""</span>
+    b = b.astype(<span class="fn">float</span>).copy(); n = <span class="fn">len</span>(b)
+    <span class="kw">for</span> k <span class="kw">in</span> <span class="fn">range</span>(n-<span class="nu">1</span>):
+        b[k], b[p[k]] = b[p[k]], b[k]                <span class="cm"># troca e eliminacao INTERCALADAS</span>
+        b[k+<span class="nu">1</span>:] -= LU[k+<span class="nu">1</span>:, k] * b[k]
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">reversed</span>(<span class="fn">range</span>(n)):
+        b[i] = (b[i] - LU[i, i+<span class="nu">1</span>:] @ b[i+<span class="nu">1</span>:]) / LU[i, i]
+    <span class="kw">return</span> b
+
+<span class="cm"># determinante e inversa saem de graca da mesma fatoracao</span>
+LU, p, t = elimina(A)
+det  = (-<span class="nu">1</span>)**t * np.prod(np.diag(LU))
+Ainv = np.column_stack([resolve(LU, p, np.eye(n)[:, j]) <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(n)])
+</div>
+
+        <div class="callout">
+          <b>Teste de mesa:</b> rode com a matriz de T2-2025 e confira \(\det=52\), \(\mathbf x=(9{,}38462;\,5{,}11538;\,-7{,}59615)\) e primeira coluna da inversa \((0{,}46154;\,0{,}038462;\,-0{,}36538)\). Depois compare com <code>np.linalg.solve</code> — tem que bater até a última casa.
+        </div>
+      </section>
+
+      <a class="next-module" href="modulo-03.html">
+        <span>
+          <span class="nm-label">Próximo módulo</span>
+          <span class="nm-title">03 · Mínimos quadrados</span>
+        </span>
+        <span class="nm-arrow">→</span>
+      </a>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> enunciado das provinhas T2-2025 e T2-2026</span>
+        <span><i class="k-ext"></i> teoria, deduções e valores numéricos recalculados aqui</span>
+      </div>
+      <p class="foot-note">MAP3122 · Módulo 02 — Sistemas lineares</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

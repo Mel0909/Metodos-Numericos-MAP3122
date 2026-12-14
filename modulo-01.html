@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 01 · Zeros de funções — MAP3122</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">MAP 3122</a></div>
+    <div class="brand-sub">Cálculo Numérico<br>Escola Politécnica da USP<br>Prof. Lucas Franceschini</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Módulo 01 · Zeros de funções</span>
+      </div>
+      <div class="tabs">
+        <a href="#isolar">Isolar a raiz</a>
+        <a href="#bissecao">Bisseção</a>
+        <a href="#pontofixo">Ponto fixo</a>
+        <a href="#newton">Newton</a>
+        <a href="#secante">Secante</a>
+        <a href="#ordem">Ordem</a>
+        <a href="#t1-2026">Provinha 2026</a>
+        <a href="#t1-2025">Provinha 2025</a>
+        <a href="#ep">No EP</a>
+      </div>
+    </nav>
+
+    <header class="hero solo">
+      <div class="hero-text">
+        <div class="eyebrow">Módulo 01 · tópico 1 da lista · provinha 1</div>
+        <h1><span class="tone-a">Achar a raiz é fácil.</span> <span class="tone-b">Provar que você vai chegar nela é a prova.</span></h1>
+        <p class="hero-sub">Esse módulo tem três métodos — bisseção, ponto fixo e Newton — e todos cabem em duas linhas de código. O que a provinha cobra é o que vem em volta: mostrar que a raiz existe e é única, escolher entre duas funções de iteração verificando <em>todas</em> as hipóteses do teorema, estimar quantas iterações faltam para uma tolerância dada e provar que Newton converge a partir de qualquer chute no intervalo. Em 2025 e em 2026 a prova teve exatamente essa espinha.</p>
+        <div class="hero-meta">
+          <span><b>Provinha</b>1 de 6 · 50 min · 1 questão</span>
+          <span><b>Caiu em</b>19/mar/2025 e 11/mar/2026</span>
+          <span><b>Previsão 2027</b>21/jan</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================ -->
+      <section class="panel" id="isolar">
+        <div class="eyebrow">Passo zero</div>
+        <h2>Isolar a raiz: existência e unicidade</h2>
+        <p>Nenhum método iterativo serve para nada antes de você saber <em>onde</em> procurar e que lá dentro há <em>uma só</em> raiz. Os dois argumentos abaixo resolvem quase todo enunciado desse módulo, e juntos eles são o item (a) das duas provinhas.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">Existência · Bolzano</span>
+            <p>Se \(f\) é contínua em \([a,b]\) e \(f(a)\,f(b) < 0\), então existe \(\xi\in(a,b)\) com \(f(\xi)=0\).</p>
+            <p class="dim">Na prática: calcule \(f(a)\) e \(f(b)\), mostre os sinais opostos. Dois números, um ponto.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Unicidade · monotonicidade</span>
+            <p>Se além disso \(f'(x)\neq 0\) para todo \(x\in[a,b]\), então \(f\) é estritamente monótona e a raiz é <b>única</b>.</p>
+            <p class="dim">Na prática: derive e mostre que a derivada não troca de sinal no intervalo.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>O truque que resolve o item (a) das duas provas:</b> em T1-2025, \(f'(x)=\cos x-2\) está sempre entre \(-3\) e \(-1\), logo é sempre negativa — \(f\) é estritamente decrescente em <b>toda</b> a reta, então há no máximo uma raiz em \(\mathbb{R}\); com \(f(0)=1>0\) e \(f(1)<0\), existe exatamente uma. Em T1-2026, \(f'(x)=1/x+1>0\) para \(x>0\) e \(f(0{,}4)<0<f(0{,}7)\).
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="bissecao">
+        <div class="eyebrow">Método 1</div>
+        <h2>Bisseção</h2>
+        <p>Parte de \([a,b]\) com \(f(a)f(b)<0\), toma o ponto médio e fica com a metade que ainda tem troca de sinal. É o único método que <b>não pode falhar</b>, e também o mais lento.</p>
+
+        <div class="eq-block">
+          \[ x_k=\frac{a_k+b_k}{2},\qquad
+             [a_{k+1},b_{k+1}]=\begin{cases}[a_k,x_k], & \text{se } f(a_k)f(x_k)<0\\[2pt] [x_k,b_k], & \text{caso contrário}\end{cases} \]
+        </div>
+
+        <h3>Erro e número de iterações</h3>
+        <p>O intervalo cai pela metade a cada passo, e a raiz está sempre dentro dele:</p>
+        <div class="eq-block">
+          \[ |x_k-\xi|\;\le\;\frac{b-a}{2^{\,k+1}} \quad\Longrightarrow\quad
+             k \;\ge\; \log_2\!\left(\frac{b-a}{\varepsilon}\right)-1 \]
+        </div>
+        <p>Repare que isso não depende de \(f\) — você sabe o número de iterações <em>antes</em> de começar. Para \(b-a=1\) e \(\varepsilon=10^{-10}\) dá \(k\ge 32{,}2\), ou seja, 33 iterações: a mesma ordem de grandeza do ponto fixo com \(L=1/2\), o que não é coincidência (bisseção é convergência linear com razão exatamente \(1/2\)).</p>
+
+        <div class="callout warn">
+          <b>Quando usar:</b> para <b>isolar</b> a raiz e gerar um chute inicial bom, não para refinar. Três ou quatro bisseções seguidas de Newton é a combinação que aparece nos EPs.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="pontofixo">
+        <div class="eyebrow">Método 2 · o mais cobrado</div>
+        <h2>Iteração de ponto fixo (MIL)</h2>
+        <p>Reescreve \(f(x)=0\) como \(x=\varphi(x)\) e itera \(x_{k+1}=\varphi(x_k)\). A reescrita <b>não é única</b> — e é justamente aí que mora a questão de prova: entre duas funções de iteração que têm o mesmo ponto fixo, só uma converge.</p>
+
+        <div class="src-block src-ext">
+          <span class="src-kicker">A equivalência que o enunciado pede primeiro</span>
+          <p>Antes de qualquer coisa, mostre que \(\xi\) é raiz de \(f\) <b>se e somente se</b> \(\xi\) é ponto fixo de \(\varphi\). Para \(\varphi(x)=x-\lambda(x)f(x)\) com \(\lambda(x)\neq0\) isso é imediato; para formas como \(\varphi(x)=e^{-x}\) obtidas isolando \(x\), basta a cadeia de equivalências algébricas. Em T1-2026 esse é o primeiro bullet do item (b).</p>
+        </div>
+
+        <h3>Teorema do ponto fixo</h3>
+        <div class="src-block src-prof">
+          <span class="src-kicker">Enunciado</span>
+          <p>Seja \(\varphi\) com \(\varphi'\) contínua em \(I=[a,b]\). Se</p>
+          <p><b>(i)</b> \(\varphi(I)\subseteq I\) &nbsp;— isto é, \(a\le\varphi(x)\le b\) para todo \(x\in I\);<br>
+             <b>(ii)</b> \(|\varphi'(x)|\le L<1\) para todo \(x\in I\),</p>
+          <p>então \(\varphi\) tem um <b>único</b> ponto fixo \(\xi\) em \(I\) e a sequência \(x_{k+1}=\varphi(x_k)\) converge para \(\xi\) qualquer que seja \(x_0\in I\).</p>
+        </div>
+
+        <div class="callout trap">
+          <b>A hipótese que todo mundo esquece é a (i).</b> Verificar \(|\varphi'|<1\) é automático; mostrar que \(\varphi\) <em>não joga o ponto para fora do intervalo</em> é o que separa a nota cheia da metade. Se \(\varphi\) é monótona em \(I\), basta calcular \(\varphi(a)\) e \(\varphi(b)\) e conferir que os dois caem dentro de \([a,b]\).
+        </div>
+
+        <h3>As três estimativas de erro</h3>
+        <div class="eq-block">
+          \[ |x_k-\xi|\le L^k\,|x_0-\xi| \qquad
+             \underbrace{|x_k-\xi|\le \frac{L^k}{1-L}\,|x_1-x_0|}_{\textbf{a que cai na prova}} \qquad
+             |x_k-\xi|\le \frac{L}{1-L}\,|x_k-x_{k-1}| \]
+        </div>
+        <p>A do meio é a que você usa quando o enunciado pede "<em>estime o número de iterações necessárias para obter uma aproximação com erro menor que \(10^{-10}\)</em>", porque só precisa de \(L\) e dos dois primeiros iterados. Isolando \(k\):</p>
+        <div class="eq-block">
+          \[ \frac{L^k}{1-L}|x_1-x_0| < \varepsilon
+             \quad\Longleftrightarrow\quad
+             k \;>\; \frac{\ln\!\big(\varepsilon(1-L)/|x_1-x_0|\big)}{\ln L} \]
+        </div>
+        <p class="dim">Como \(\ln L<0\), a desigualdade vira ao dividir. Arredonde sempre <b>para cima</b>.</p>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="newton">
+        <div class="eyebrow">Método 3</div>
+        <h2>Newton</h2>
+        <p>É o ponto fixo com a melhor escolha possível de \(\varphi\): tome a reta tangente em \(x_k\) e use o zero dela como próximo iterado.</p>
+        <div class="eq-block">
+          \[ x_{k+1}=x_k-\frac{f(x_k)}{f'(x_k)}\;,\qquad\text{ou seja}\qquad \varphi(x)=x-\frac{f(x)}{f'(x)} \]
+        </div>
+
+        <h3>Por que converge quadraticamente</h3>
+        <p>Derivando \(\varphi\):</p>
+        <div class="eq-block">
+          \[ \varphi'(x)=1-\frac{f'(x)^2-f(x)f''(x)}{f'(x)^2}=\frac{f(x)\,f''(x)}{f'(x)^2}
+             \;\;\Longrightarrow\;\; \varphi'(\xi)=0 \text{ se } f(\xi)=0,\ f'(\xi)\neq0 \]
+        </div>
+        <p>Com \(\varphi'(\xi)=0\) a convergência deixa de ser linear e vira quadrática:</p>
+        <div class="eq-block">
+          \[ |x_{k+1}-\xi|\;\approx\;\frac{|f''(\xi)|}{2|f'(\xi)|}\,|x_k-\xi|^2 \]
+        </div>
+        <p class="dim">Na prática: o número de dígitos corretos dobra a cada iteração. É por isso que a prova pede só duas ou três iterações de Newton e seis ou mais de ponto fixo.</p>
+
+        <h3>Convergência garantida para qualquer \(x_0\in[a,b]\)</h3>
+        <div class="src-block src-prof">
+          <span class="src-kicker">O teorema que o item (d) cobra</span>
+          <p>Seja \(f\in C^2[a,b]\) satisfazendo</p>
+          <p><b>(1)</b> \(f(a)\,f(b)<0\);<br>
+             <b>(2)</b> \(f'(x)\neq0\) em todo \([a,b]\);<br>
+             <b>(3)</b> \(f''\) não muda de sinal em \([a,b]\);<br>
+             <b>(4)</b> \(\left|\dfrac{f(a)}{f'(a)}\right|\le b-a\) &nbsp;e&nbsp; \(\left|\dfrac{f(b)}{f'(b)}\right|\le b-a\).</p>
+          <p>Então Newton converge para a única raiz \(\xi\in(a,b)\) a partir de <b>qualquer</b> \(x_0\in[a,b]\).</p>
+        </div>
+        <p>As condições (2) e (3) dizem que \(f\) é monótona e tem concavidade constante — a tangente não "pula" para fora. A condição (4) garante que o primeiro passo, mesmo partindo da pior extremidade, não sai do intervalo. São quatro contas curtas; faça as quatro.</p>
+
+        <div class="callout trap">
+          <b>Quando Newton falha:</b> \(f'(x_k)\approx0\) (tangente quase horizontal manda o iterado para longe), raiz múltipla (\(f'(\xi)=0\): a convergência cai para linear com razão \(1-1/m\), onde \(m\) é a multiplicidade), ou chute inicial fora da região de atração — típico em funções com ponto de inflexão entre \(x_0\) e \(\xi\).
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="secante">
+        <div class="eyebrow">Método 4</div>
+        <h2>Secante</h2>
+        <p>Newton sem derivada: troca \(f'(x_k)\) pelo coeficiente angular da reta por dois pontos já calculados.</p>
+        <div class="eq-block">
+          \[ x_{k+1}=x_k-f(x_k)\,\frac{x_k-x_{k-1}}{f(x_k)-f(x_{k-1})} \]
+        </div>
+        <p>Precisa de <b>dois</b> chutes iniciais e converge com ordem \(p=\frac{1+\sqrt5}{2}\approx1{,}618\) — pior que Newton por iteração, melhor por avaliação de função, já que não calcula \(f'\). Não apareceu nas provinhas de 2025 e 2026, mas é matéria e cabe perfeitamente num item de comparação.</p>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="ordem">
+        <div class="eyebrow">Comparação</div>
+        <h2>Ordem de convergência</h2>
+        <p>Diz-se que a sequência converge com ordem \(p\) e constante \(C\) se</p>
+        <div class="eq-block">
+          \[ \lim_{k\to\infty}\frac{|x_{k+1}-\xi|}{|x_k-\xi|^{\,p}}=C\neq0 \]
+        </div>
+
+        <div class="table-wrap">
+        <table class="ntable">
+          <thead><tr><th>Método</th><th>Ordem \(p\)</th><th>Constante</th><th>Precisa de</th><th>Pode falhar?</th></tr></thead>
+          <tbody>
+            <tr><td class="txt">Bisseção</td><td>1</td><td>\(1/2\)</td><td class="txt">\([a,b]\) com troca de sinal</td><td class="txt"><span class="good">não</span></td></tr>
+            <tr><td class="txt">Ponto fixo</td><td>1</td><td>\(|\varphi'(\xi)|\)</td><td class="txt">\(\varphi\) e \(x_0\in I\)</td><td class="txt"><span class="bad">sim, se \(|\varphi'|\ge1\)</span></td></tr>
+            <tr><td class="txt">Secante</td><td>1,618</td><td>—</td><td class="txt">\(x_0,x_1\)</td><td class="txt"><span class="bad">sim</span></td></tr>
+            <tr class="hl"><td class="txt">Newton</td><td>2</td><td>\(\dfrac{|f''(\xi)|}{2|f'(\xi)|}\)</td><td class="txt">\(f'\) e \(x_0\) na bacia</td><td class="txt"><span class="bad">sim</span></td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <b>Como enxergar a ordem no EP:</b> plote \(|x_k-\xi|\) em escala logarítmica no eixo \(y\). Ordem 1 vira uma <b>reta</b> de inclinação \(\log L\); ordem 2 vira uma curva que despenca. Outra forma: a razão \(e_{k}/e_{k-1}\) tende a uma constante na ordem 1, e é \(e_k/e_{k-1}^2\) que estabiliza na ordem 2. O widget da <a href="index.html">página inicial</a> mostra as duas razões a cada passo.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="t1-2026" style="border-left:3px solid var(--amber)">
+        <div class="eyebrow">Provinha resolvida</div>
+        <h2>Provinha 1 · 11 de março de 2026</h2>
+        <div class="given-box">
+          <span><b>Função:</b> \(f(x)=\ln x + x\)</span>
+          <span><b>Intervalo:</b> \(I=[0{,}4;\,0{,}7]\)</span>
+          <span><b>Pontuação:</b> 5 itens × 2 pontos</span>
+        </div>
+        <p class="dim">A raiz é a constante \(\Omega=0{,}5671432904\ldots\), solução de \(\Omega e^{\Omega}=1\) — por isso \(\varphi(x)=e^{-x}\) funciona tão bem.</p>
+
+        <!-- a -->
+        <div class="q-card" style="margin-top:1.4rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item a · 2 pontos</span>Mostre que \(f\) possui uma única raiz real \(\xi\) em \(I=[0{,}4;\,0{,}7]\).</span>
+            <span class="q-prova">T1 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <div class="step-title">Existência — Bolzano</div>
+                <div class="eq-block">
+                  \[ f(0{,}4)=\ln 0{,}4+0{,}4=-0{,}916291+0{,}4=-0{,}516291<0 \]
+                  \[ f(0{,}7)=\ln 0{,}7+0{,}7=-0{,}356675+0{,}7=\phantom{-}0{,}343325>0 \]
+                </div>
+                <p>\(f\) é contínua em \(I\subset(0,\infty)\) e \(f(0{,}4)f(0{,}7)<0\), logo existe \(\xi\in(0{,}4;\,0{,}7)\) com \(f(\xi)=0\).</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <div class="step-title">Unicidade — monotonicidade</div>
+                <div class="eq-block">\[ f'(x)=\frac1x+1>0\quad\text{para todo }x>0 \]</div>
+                <p>\(f\) é estritamente crescente em \((0,\infty)\); portanto a raiz é única — não só em \(I\), mas em todo o domínio.</p>
+              </div>
+            </div>
+            <div class="final-answer">Existe uma única raiz \(\xi\in(0{,}4;\,0{,}7)\). &nbsp;(De fato \(\xi=0{,}5671432904\))</div>
+          </div>
+        </div>
+
+        <!-- b -->
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item b · 2 pontos</span>Com \(\varphi_1(x)=-\ln x\) e \(\varphi_2(x)=e^{-x}\): mostre que \(\xi\) é raiz de \(f\) sse é ponto fixo de \(\varphi_1\) e \(\varphi_2\). Para qual delas as hipóteses do teorema do ponto fixo valem em \(I\)?</span>
+            <span class="q-prova">T1 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <div class="step-title">Equivalência</div>
+                <p>Para \(x>0\):</p>
+                <div class="eq-block">
+                  \[ f(x)=0 \iff \ln x = -x \iff \underbrace{x=e^{-x}}_{\varphi_2} \quad\text{e}\quad \ln x=-x \iff \underbrace{-\ln x = x}_{\varphi_1} \]
+                </div>
+                <p>As duas equivalências são algébricas e reversíveis (a exponencial é bijetora em \(\mathbb{R}\)), logo \(\xi\) é raiz de \(f\) se e somente se é ponto fixo de \(\varphi_1\) <em>e</em> de \(\varphi_2\).</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <div class="step-title">Teste de \(\varphi_1(x)=-\ln x\)</div>
+                <div class="eq-block">\[ \varphi_1'(x)=-\frac1x \;\Longrightarrow\; |\varphi_1'(x)|=\frac1x \in\left[\tfrac{1}{0{,}7},\tfrac{1}{0{,}4}\right]=[1{,}4286;\;2{,}5] \]</div>
+                <p>\(|\varphi_1'|>1\) em <b>todo</b> o intervalo: a hipótese (ii) falha de forma irreparável. Não dá para garantir convergência — na verdade a iteração diverge, porque \(|\varphi_1'(\xi)|=1/\xi\approx1{,}763>1\).</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">3</span>
+              <div class="step-body">
+                <div class="step-title">Teste de \(\varphi_2(x)=e^{-x}\) — as duas hipóteses</div>
+                <p><b>(ii) Contração:</b> \(\varphi_2'(x)=-e^{-x}\), e como \(e^{-x}\) é decrescente,</p>
+                <div class="eq-block">\[ |\varphi_2'(x)|=e^{-x}\le e^{-0{,}4}=0{,}670320=:L<1\quad\text{em }I \]</div>
+                <p><b>(i) Invariância:</b> \(\varphi_2\) é decrescente, então \(\varphi_2(I)=[\varphi_2(0{,}7),\,\varphi_2(0{,}4)]\):</p>
+                <div class="eq-block">\[ \varphi_2(I)=\left[e^{-0{,}7},\,e^{-0{,}4}\right]=[0{,}496585;\;0{,}670320]\;\subset\;[0{,}4;\,0{,}7]=I \;\checkmark \]</div>
+                <p>As duas hipóteses valem.</p>
+              </div>
+            </div>
+            <div class="final-answer">Só \(\varphi_2(x)=e^{-x}\) satisfaz o teorema, com \(L=e^{-0{,}4}=0{,}670320\).</div>
+            <div class="q-idea"><b>Não pule o passo 3:</b> a inclusão \(\varphi_2(I)\subseteq I\) é verdadeira, mas por pouco — o extremo inferior é \(0{,}4966\), a quatro centésimos da borda \(0{,}4\). É uma desigualdade que precisa ser escrita com os números na frente, não declarada como óbvia. Em um intervalo um pouco maior, como \([0{,}3;\,0{,}7]\), ela continuaria valendo; em \([0{,}5;\,0{,}7]\) já falharia, porque \(e^{-0{,}7}=0{,}497<0{,}5\).</div>
+          </div>
+        </div>
+
+        <!-- c -->
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item c · 2 pontos</span>Faça duas iterações do ponto fixo com a \(\varphi\) que converge, partindo de \(x_0\in I\) conveniente. Estime o número de iterações para erro menor que \(10^{-10}\).</span>
+            <span class="q-prova">T1 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <div class="step-title">Duas iterações com \(x_0=0{,}5\)</div>
+                <div class="table-wrap">
+                <table class="ntable">
+                  <thead><tr><th>\(k\)</th><th>\(x_k\)</th><th>\(\varphi_2(x_k)=e^{-x_k}\)</th><th>\(|x_k-\xi|\)</th></tr></thead>
+                  <tbody>
+                    <tr><td>0</td><td>0,5000000</td><td>0,6065307</td><td>6,7 × 10⁻²</td></tr>
+                    <tr><td>1</td><td>0,6065307</td><td>0,5452392</td><td>3,9 × 10⁻²</td></tr>
+                    <tr class="hl"><td>2</td><td>0,5452392</td><td>—</td><td>2,2 × 10⁻²</td></tr>
+                  </tbody>
+                </table>
+                </div>
+                <p class="dim">Os iterados oscilam em torno de \(\xi\), como era de esperar: \(\varphi_2'<0\).</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <div class="step-title">Número de iterações</div>
+                <p>Com \(L=e^{-0{,}4}=0{,}670320\) e \(|x_1-x_0|=|0{,}6065307-0{,}5|=0{,}1065307\):</p>
+                <div class="eq-block">
+                  \[ \frac{L^k}{1-L}\,|x_1-x_0|<10^{-10}
+                     \;\Longleftrightarrow\;
+                     L^k<\frac{10^{-10}(1-0{,}670320)}{0{,}1065307}=3{,}0947\times10^{-10} \]
+                  \[ k>\frac{\ln\!\left(3{,}0947\times10^{-10}\right)}{\ln 0{,}670320}
+                       =\frac{-21{,}8980}{-0{,}4000}=54{,}74 \]
+                </div>
+              </div>
+            </div>
+            <div class="final-answer">\(x_1=0{,}6065307\), \(x_2=0{,}5452392\) e são necessárias \(k=55\) iterações.</div>
+            <div class="q-idea"><b>Por que \(\ln L=-0{,}4\) exatamente:</b> \(L=e^{-0{,}4}\), então \(\ln L=-0{,}4\) sem conta nenhuma. Escolher \(L\) como a cota exata no extremo do intervalo deixa a divisão final limpa — vale a pena reparar nisso durante a prova.</div>
+          </div>
+        </div>
+
+        <!-- d -->
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item d · 2 pontos</span>Escreva a iteração de Newton e prove que ela converge para \(\xi\) a partir de qualquer \(x_0\in I\).</span>
+            <span class="q-prova">T1 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <div class="step-title">A iteração</div>
+                <div class="eq-block">
+                  \[ x_{k+1}=x_k-\frac{\ln x_k+x_k}{\dfrac{1}{x_k}+1}
+                            =x_k-\frac{x_k\,(\ln x_k+x_k)}{1+x_k} \]
+                </div>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <div class="step-title">As quatro hipóteses, uma a uma</div>
+                <p><b>(1)</b> \(f(0{,}4)=-0{,}516291<0<0{,}343325=f(0{,}7)\) &nbsp;✓</p>
+                <p><b>(2)</b> \(f'(x)=1/x+1>0\) em \(I\) — nunca se anula &nbsp;✓</p>
+                <p><b>(3)</b> \(f''(x)=-1/x^2<0\) em \(I\) — sinal constante &nbsp;✓</p>
+                <p><b>(4)</b> com \(b-a=0{,}3\):</p>
+                <div class="eq-block">
+                  \[ \left|\frac{f(0{,}4)}{f'(0{,}4)}\right|=\frac{0{,}516291}{3{,}5}=0{,}147512\le0{,}3\;\checkmark \]
+                  \[ \left|\frac{f(0{,}7)}{f'(0{,}7)}\right|=\frac{0{,}343325}{2{,}428571}=0{,}141369\le0{,}3\;\checkmark \]
+                </div>
+              </div>
+            </div>
+            <div class="final-answer">As quatro hipóteses valem ⇒ Newton converge para \(\xi\) a partir de qualquer \(x_0\in[0{,}4;\,0{,}7]\).</div>
+          </div>
+        </div>
+
+        <!-- e -->
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item e · 2 pontos</span>Faça duas iterações de Newton a partir de \(x_0\in I\) conveniente.</span>
+            <span class="q-prova">T1 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="table-wrap">
+            <table class="ntable">
+              <thead><tr><th>\(k\)</th><th>\(x_k\)</th><th>\(f(x_k)\)</th><th>\(f'(x_k)\)</th><th>\(|x_k-\xi|\)</th></tr></thead>
+              <tbody>
+                <tr><td>0</td><td>0,50000000</td><td>−0,1931472</td><td>3,0000000</td><td>6,7 × 10⁻²</td></tr>
+                <tr><td>1</td><td>0,56438239</td><td>−0,0076409</td><td>2,7718483</td><td>2,8 × 10⁻³</td></tr>
+                <tr class="hl"><td>2</td><td>0,56713899</td><td>−1,19 × 10⁻⁵</td><td>—</td><td>4,3 × 10⁻⁶</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <div class="final-answer">\(x_1=0{,}5643824\) e \(x_2=0{,}5671390\).</div>
+            <div class="q-idea"><b>A diferença que a prova quer que você veja:</b> duas iterações de ponto fixo deram erro \(2\times10^{-2}\); duas de Newton deram \(4\times10^{-6}\). E lembre do item (c): o ponto fixo precisaria de <b>55</b> iterações para \(10^{-10}\), enquanto Newton chega lá na quarta. Os expoentes do erro de Newton são \(10^{-2},10^{-3},10^{-6},10^{-12}\) — aproximadamente dobrando, que é a assinatura da ordem 2.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="t1-2025" style="border-left:3px solid var(--amber)">
+        <div class="eyebrow">Provinha resolvida</div>
+        <h2>Provinha 1 · 19 de março de 2025</h2>
+        <div class="given-box">
+          <span><b>Função:</b> \(f(x)=1+\sin x-2x\)</span>
+          <span><b>Iteração dada:</b> \(\varphi(x)=\dfrac{1+\sin x}{2}\)</span>
+          <span><b>Raiz:</b> \(\xi=0{,}8878622116\)</span>
+        </div>
+        <p class="dim">A estrutura é a mesma de 2026 — só que aqui <em>você</em> escolhe os intervalos \([a,b]\) e \([c,d]\), em vez de recebê-los prontos. Três iterações em vez de duas.</p>
+
+        <div class="q-card" style="margin-top:1.4rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">itens a–c</span>Unicidade da raiz; intervalo \([a,b]\) onde \(\varphi\) tem ponto fixo único e as iterações convergem; três iterações e estimativa do número de iterações para \(10^{-10}\).</span>
+            <span class="q-prova">T1 · 2025</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">a</span>
+              <div class="step-body">
+                <div class="step-title">Raiz real única</div>
+                <div class="eq-block">\[ f'(x)=\cos x-2\in[-3,-1]\quad\Longrightarrow\quad f'(x)\le-1<0\ \ \forall x\in\mathbb{R} \]</div>
+                <p>\(f\) é estritamente decrescente em toda a reta, logo tem <b>no máximo</b> uma raiz. E como \(f(0)=1>0\) e \(f(1)=1+\sin 1-2=-0{,}158529<0\), por Bolzano existe exatamente uma, em \((0,1)\).</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">b</span>
+              <div class="step-body">
+                <div class="step-title">Escolha \([a,b]=[0,1]\)</div>
+                <p><b>Contração:</b> \(\varphi'(x)=\dfrac{\cos x}{2}\), e como \(|\cos x|\le1\),</p>
+                <div class="eq-block">\[ |\varphi'(x)|\le\tfrac12=:L<1\quad\text{em todo }\mathbb{R} \]</div>
+                <p><b>Invariância:</b> em \([0,1]\) tem-se \(\cos x>0\), logo \(\varphi\) é crescente e</p>
+                <div class="eq-block">\[ \varphi([0,1])=[\varphi(0),\varphi(1)]=\left[\tfrac12,\;\tfrac{1+\sin1}{2}\right]=[0{,}5;\,0{,}920735]\subset[0,1]\;\checkmark \]</div>
+                <p>As duas hipóteses valem ⇒ ponto fixo único em \([0,1]\) e convergência para todo \(x_0\in[0,1]\). E como \(x=\varphi(x)\iff 2x=1+\sin x\iff f(x)=0\), esse ponto fixo é exatamente \(\xi\).</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">c</span>
+              <div class="step-body">
+                <div class="step-title">Três iterações a partir de \(x_0=0{,}5\)</div>
+                <div class="table-wrap">
+                <table class="ntable">
+                  <thead><tr><th>\(k\)</th><th>\(x_k\)</th><th>\(|x_k-\xi|\)</th><th>razão \(e_k/e_{k-1}\)</th></tr></thead>
+                  <tbody>
+                    <tr><td>0</td><td>0,5000000</td><td>3,88 × 10⁻¹</td><td>—</td></tr>
+                    <tr><td>1</td><td>0,7397128</td><td>1,48 × 10⁻¹</td><td>0,382</td></tr>
+                    <tr><td>2</td><td>0,8370379</td><td>5,08 × 10⁻²</td><td>0,343</td></tr>
+                    <tr class="hl"><td>3</td><td>0,8713314</td><td>1,65 × 10⁻²</td><td>0,325</td></tr>
+                  </tbody>
+                </table>
+                </div>
+                <p class="dim">A razão tende a \(|\varphi'(\xi)|=\cos(0{,}8878622)/2=0{,}3155\) — convergência linear, como a teoria prevê.</p>
+                <div class="eq-block">
+                  \[ \frac{(1/2)^k}{1-1/2}\,(0{,}2397128)<10^{-10}
+                     \;\Longleftrightarrow\;
+                     (1/2)^k<2{,}0858\times10^{-10} \]
+                  \[ k>\frac{\ln(2{,}0858\times10^{-10})}{\ln(1/2)}=32{,}16 \]
+                </div>
+              </div>
+            </div>
+            <div class="final-answer">\(x_1=0{,}7397128\), \(x_2=0{,}8370379\), \(x_3=0{,}8713314\); são necessárias \(k=33\) iterações.</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">itens d–e</span>Iteração de Newton, intervalo \([c,d]\) de convergência garantida, e três iterações.</span>
+            <span class="q-prova">T1 · 2025</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">d</span>
+              <div class="step-body">
+                <div class="step-title">Iteração e intervalo</div>
+                <div class="eq-block">\[ x_{k+1}=x_k-\frac{1+\sin x_k-2x_k}{\cos x_k-2} \]</div>
+                <p>Tome \([c,d]=[0{,}5;\,1]\) e verifique as quatro hipóteses:</p>
+                <p><b>(1)</b> \(f(0{,}5)=0{,}479426>0>-0{,}158529=f(1)\) ✓<br>
+                   <b>(2)</b> \(f'(x)=\cos x-2\le-1<0\) ✓<br>
+                   <b>(3)</b> \(f''(x)=-\sin x<0\) em \([0{,}5;1]\) — sinal constante ✓<br>
+                   <b>(4)</b> com \(d-c=0{,}5\):</p>
+                <div class="eq-block">
+                  \[ \left|\frac{f(0{,}5)}{f'(0{,}5)}\right|=\frac{0{,}479426}{1{,}122417}=0{,}42714\le0{,}5\;\checkmark\qquad
+                     \left|\frac{f(1)}{f'(1)}\right|=\frac{0{,}158529}{1{,}459698}=0{,}10860\le0{,}5\;\checkmark \]
+                </div>
+                <p class="dim">\([c,d]=[0,1]\) também funciona, mas a hipótese (4) fica no limite: \(|f(0)/f'(0)|=|1/(-1)|=1\le1\). Escolher \([0{,}5;1]\) dá folga em todas as contas — e o enunciado deixa a escolha com você.</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">e</span>
+              <div class="step-body">
+                <div class="step-title">Três iterações a partir de \(x_0=0{,}8\)</div>
+                <div class="table-wrap">
+                <table class="ntable">
+                  <thead><tr><th>\(k\)</th><th>\(x_k\)</th><th>\(f(x_k)\)</th><th>\(|x_k-\xi|\)</th></tr></thead>
+                  <tbody>
+                    <tr><td>0</td><td>0,80000000</td><td>&nbsp;0,1173561</td><td>8,8 × 10⁻²</td></tr>
+                    <tr><td>1</td><td>0,89004580</td><td>−0,0029910</td><td>2,2 × 10⁻³</td></tr>
+                    <tr><td>2</td><td>0,88786356</td><td>−1,85 × 10⁻⁶</td><td>1,3 × 10⁻⁶</td></tr>
+                    <tr class="hl"><td>3</td><td>0,88786221</td><td>≈ 0</td><td>&lt; 10⁻¹²</td></tr>
+                  </tbody>
+                </table>
+                </div>
+              </div>
+            </div>
+            <div class="final-answer">\(x_1=0{,}8900458\), \(x_2=0{,}8878636\), \(x_3=0{,}8878622\) — 10 dígitos corretos em 3 iterações.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="ep">
+        <div class="eyebrow">No EP</div>
+        <h2>As rotinas em Python</h2>
+        <p>O EP desse módulo pede as três rotinas e o gráfico de erro que distingue ordem 1 de ordem 2. O esqueleto todo cabe aqui:</p>
+
+        <div class="pyblock"><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> <span class="fn">bissecao</span>(f, a, b, tol=<span class="nu">1e-10</span>, kmax=<span class="nu">200</span>):
+    <span class="kw">assert</span> f(a)*f(b) &lt; <span class="nu">0</span>, <span class="st">"nao ha troca de sinal em [a,b]"</span>
+    xs = []
+    <span class="kw">for</span> k <span class="kw">in</span> <span class="fn">range</span>(kmax):
+        m = (a + b)/<span class="nu">2</span>; xs.append(m)
+        <span class="kw">if</span> (b - a)/<span class="nu">2</span> &lt; tol: <span class="kw">break</span>
+        <span class="kw">if</span> f(a)*f(m) &lt; <span class="nu">0</span>: b = m
+        <span class="kw">else</span>:               a = m
+    <span class="kw">return</span> np.array(xs)
+
+<span class="kw">def</span> <span class="fn">ponto_fixo</span>(phi, x0, tol=<span class="nu">1e-10</span>, kmax=<span class="nu">200</span>):
+    xs = [x0]
+    <span class="kw">for</span> k <span class="kw">in</span> <span class="fn">range</span>(kmax):
+        xs.append(phi(xs[-<span class="nu">1</span>]))
+        <span class="kw">if</span> <span class="fn">abs</span>(xs[-<span class="nu">1</span>] - xs[-<span class="nu">2</span>]) &lt; tol: <span class="kw">break</span>
+    <span class="kw">return</span> np.array(xs)
+
+<span class="kw">def</span> <span class="fn">newton</span>(f, df, x0, tol=<span class="nu">1e-10</span>, kmax=<span class="nu">100</span>):
+    xs = [x0]
+    <span class="kw">for</span> k <span class="kw">in</span> <span class="fn">range</span>(kmax):
+        d = df(xs[-<span class="nu">1</span>])
+        <span class="kw">if</span> <span class="fn">abs</span>(d) &lt; <span class="nu">1e-14</span>:
+            <span class="kw">raise</span> <span class="fn">ZeroDivisionError</span>(<span class="st">"derivada nula: Newton nao se aplica"</span>)
+        xs.append(xs[-<span class="nu">1</span>] - f(xs[-<span class="nu">1</span>])/d)
+        <span class="kw">if</span> <span class="fn">abs</span>(xs[-<span class="nu">1</span>] - xs[-<span class="nu">2</span>]) &lt; tol: <span class="kw">break</span>
+    <span class="kw">return</span> np.array(xs)
+</div>
+
+        <div class="callout">
+          <b>Verificação barata antes de entregar:</b> rode as três no caso \(f(x)=\ln x+x\) da provinha de 2026 e confira contra \(\xi=0{,}5671432904\). Bisseção em \([0{,}4;0{,}7]\) deve precisar de ~32 passos, ponto fixo com \(e^{-x}\) de ~55, Newton de 4 ou 5. Se os seus números baterem com esses, a implementação está certa.
+        </div>
+      </section>
+
+      <a class="next-module" href="modulo-02.html">
+        <span>
+          <span class="nm-label">Próximo módulo</span>
+          <span class="nm-title">02 · Sistemas lineares</span>
+        </span>
+        <span class="nm-arrow">→</span>
+      </a>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> enunciado das provinhas T1-2025 e T1-2026</span>
+        <span><i class="k-ext"></i> teoria, deduções e valores numéricos recalculados aqui</span>
+      </div>
+      <p class="foot-note">MAP3122 · Módulo 01 — Zeros de funções</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

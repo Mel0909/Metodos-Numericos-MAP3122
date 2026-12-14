@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Provinhas 2025 · 2026 — MAP3122</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">MAP 3122</a></div>
+    <div class="brand-sub">Cálculo Numérico<br>Escola Politécnica da USP<br>Prof. Lucas Franceschini</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Provinhas 2025 · 2026</span>
+      </div>
+      <div class="tabs">
+        <a href="#mapa">Mapa</a>
+        <a href="#p1">1 · Zeros</a>
+        <a href="#p2">2 · Sistemas</a>
+        <a href="#p3">3 · MMQ</a>
+        <a href="#p4">4 · Interpolação</a>
+        <a href="#p5">5 · Integração</a>
+        <a href="#p6">6 · EDOs</a>
+        <a href="#como">Como usar</a>
+      </div>
+    </nav>
+
+    <header class="hero solo">
+      <div class="hero-text">
+        <div class="eyebrow">Arquivo</div>
+        <h1><span class="tone-a">Doze provinhas, dois anos,</span> <span class="tone-b">um único esqueleto.</span></h1>
+        <p class="hero-sub">Todas as provas de 2025 e 2026 em um lugar, com o enunciado transcrito, a pontuação de cada item e o link para a resolução completa no módulo correspondente. Lidas em sequência, elas mostram uma coisa que nenhuma prova isolada mostra: o professor repete a <em>estrutura</em> de itens de um ano para o outro, trocando só a função.</p>
+        <div class="hero-meta">
+          <span><b>Arquivos</b>12 provas + 1 resolução manuscrita</span>
+          <span><b>Pasta</b>doc/testes</span>
+          <span><b>Resolução</b>item a item nos módulos</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================ -->
+      <section class="panel" id="mapa">
+        <div class="eyebrow">Visão geral</div>
+        <h2>As doze provas</h2>
+        <div class="table-wrap">
+        <table class="ntable">
+          <thead>
+            <tr><th>#</th><th>Tópico</th><th>2025</th><th>Função</th><th>2026</th><th>Função</th><th>Resolução</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td><td class="txt">Zeros de funções</td>
+              <td><a href="doc/testes/T1-2025.pdf">19/mar</a></td><td class="txt">\(1+\sin x-2x\)</td>
+              <td><a href="doc/testes/T1-2026.pdf">11/mar</a></td><td class="txt">\(\ln x+x\)</td>
+              <td class="txt"><a href="modulo-01.html#t1-2026">módulo 01</a></td>
+            </tr>
+            <tr>
+              <td>2</td><td class="txt">Sistemas lineares</td>
+              <td><a href="doc/testes/T2-2025.pdf">02/abr</a></td><td class="txt">matriz \(3\times3\)</td>
+              <td><a href="doc/testes/T2-2026.pdf">25/mar</a></td><td class="txt">\(U\) e \(\mathbf p\) dados</td>
+              <td class="txt"><a href="modulo-02.html#t2-2026">módulo 02</a></td>
+            </tr>
+            <tr class="hl">
+              <td>3</td><td class="txt">Mínimos quadrados</td>
+              <td><a href="doc/testes/T3-2025.pdf">12/mai</a></td><td class="txt">\(\max\{0,x/2\}\)</td>
+              <td><a href="doc/testes/T3-2026.pdf">27/abr</a></td><td class="txt">\(x|x|\)</td>
+              <td class="txt"><a href="modulo-03.html#t3-2026">módulo 03</a></td>
+            </tr>
+            <tr>
+              <td>4</td><td class="txt">Interpolação</td>
+              <td><a href="doc/testes/T4-2025.pdf">28/mai</a></td><td class="txt">\(\sqrt{x}\)</td>
+              <td><a href="doc/testes/T4-2026.pdf">27/mai</a></td><td class="txt">\(x\,2^{x}\)</td>
+              <td class="txt"><a href="modulo-04.html#t4-2026">módulo 04</a></td>
+            </tr>
+            <tr>
+              <td>5</td><td class="txt">Integração numérica</td>
+              <td><a href="doc/testes/T5-2025.pdf">08/jun</a></td><td class="txt">\(xe^{-x}\)</td>
+              <td><a href="doc/testes/T5-2026.pdf">08/jun</a></td><td class="txt">\(\sqrt{1-x^2}\)</td>
+              <td class="txt"><a href="modulo-05.html#t5-2026">módulo 05</a></td>
+            </tr>
+            <tr>
+              <td>6</td><td class="txt">EDOs</td>
+              <td><a href="doc/testes/T6-2025.pdf">30/jun</a></td><td class="txt">\(y'=\frac{-2ty}{1+t^2}\)</td>
+              <td><a href="doc/testes/T6-2026.pdf">24/jun</a></td><td class="txt">\(v'=-\lambda v+ce^{-\mu t}\)</td>
+              <td class="txt"><a href="modulo-06.html#t6-2026">módulo 06</a></td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout warn">
+          <b>Sobre o código da disciplina:</b> os PDFs estão timbrados como <b>MAP3121 — Métodos Numéricos e Aplicações</b>, turmas da Engenharia Elétrica. É a disciplina em que o professor vinha usando este formato nos últimos anos, e é dela que vêm as 12 provas. O conteúdo, a divisão em 6 módulos, o número de itens e a forma de avaliação são os mesmos descritos para o semestre atual — só a função de cada questão muda.
+        </div>
+
+        <div class="callout">
+          <b>Um detalhe de arquivo:</b> os cabeçalhos de T1-2026, T2-2026, T4-2026 e T6-2026 trazem "2025" no título mesmo tendo data de 2026 — o professor reaproveitou o arquivo do ano anterior e trocou só a data e a questão. Não se confunda ao abrir os PDFs: vale a data impressa logo abaixo, não o ano do cabeçalho.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="p1">
+        <div class="eyebrow">Provinha 1</div>
+        <h2>Zeros de funções</h2>
+
+        <div class="q-card">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">T1 · 11 de março de 2026 · 5 itens × 2 pt</span>\(f(x)=\ln x+x\), \(I=[0{,}4;\,0{,}7]\)</span>
+            <span class="q-prova"><a href="doc/testes/T1-2026.pdf">PDF</a></span>
+          </div>
+          <ul class="q-items">
+            <li data-alt="a">Mostre que \(f\) possui uma única raiz real \(\xi\) em \(I\). <span class="pts">· 2 pontos</span></li>
+            <li data-alt="b">Com \(\varphi_1=-\ln x\) e \(\varphi_2=e^{-x}\): mostre que \(\xi\) é raiz de \(f\) sse é ponto fixo de \(\varphi_1\) e \(\varphi_2\); para qual delas as hipóteses do teorema do ponto fixo valem em \(I\)? Justifique verificando <b>todas</b>. <span class="pts">· 2 pontos</span></li>
+            <li data-alt="c">Duas iterações do ponto fixo com a \(\varphi\) que converge, a partir de \(x_0\in I\) conveniente; estime o número de iterações para erro \(<10^{-10}\). <span class="pts">· 2 pontos</span></li>
+            <li data-alt="d">Escreva a iteração de Newton e prove a convergência para qualquer \(x_0\in I\). <span class="pts">· 2 pontos</span></li>
+            <li data-alt="e">Duas iterações de Newton. <span class="pts">· 2 pontos</span></li>
+          </ul>
+          <a class="sol-btn" href="modulo-01.html#t1-2026" style="text-decoration:none">Resolução completa no módulo 01 →</a>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">T1 · 19 de março de 2025</span>\(f(x)=1+\sin x-2x\), \(\varphi(x)=\frac{1+\sin x}{2}\)</span>
+            <span class="q-prova"><a href="doc/testes/T1-2025.pdf">PDF</a></span>
+          </div>
+          <ul class="q-items">
+            <li data-alt="a">Mostre que \(f\) possui uma única raiz real \(\xi\).</li>
+            <li data-alt="b">Determine \([a,b]\) no qual \(\varphi\) possui um único ponto fixo e as iterações convergem para \(\xi\) com \(x_0\in[a,b]\). Justifique.</li>
+            <li data-alt="c">Três iterações do ponto fixo; estime o número de iterações para erro \(<10^{-10}\).</li>
+            <li data-alt="d">Escreva a iteração de Newton e determine \([c,d]\) onde a sequência converge. Justifique.</li>
+            <li data-alt="e">Três iterações de Newton a partir de \(x_0\in[c,d]\).</li>
+          </ul>
+          <a class="sol-btn" href="modulo-01.html#t1-2025" style="text-decoration:none">Resolução completa no módulo 01 →</a>
+          <div class="q-idea"><b>A diferença entre os dois anos:</b> em 2025 você escolhe os intervalos \([a,b]\) e \([c,d]\); em 2026 eles vêm dados e em troca aparece o item extra de equivalência entre raiz e ponto fixo. Mesma matéria, mesma pontuação, grau de liberdade diferente.</div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="p2">
+        <div class="eyebrow">Provinha 2</div>
+        <h2>Sistemas lineares</h2>
+
+        <div class="q-card">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">T2 · 25 de março de 2026</span>Eliminação dada: \(U=\left(\begin{smallmatrix}4&4&-6\\0&1&4\\0&0&1\end{smallmatrix}\right)\), \(\tilde{\mathbf b}=(2,-2,2)\), \(m_{21}=0{,}5\), \(m_{31}=-0{,}5\), \(m_{32}=0\), \(p_1=2\), \(p_2=3\)</span>
+            <span class="q-prova"><a href="doc/testes/T2-2026.pdf">PDF</a></span>
+          </div>
+          <p class="dim">Em todos os itens, aritmética exata — trabalhe com frações.</p>
+          <ul class="q-items">
+            <li data-alt="a">Determine a solução do sistema linear. <span class="pts">· 2,5 pontos</span></li>
+            <li data-alt="b">Determine a solução de \(A\mathbf x=\mathbf c\), com \(\mathbf c=(1,0,1)^T\). <span class="pts">· 2,5 pontos</span></li>
+            <li data-alt="c">Determine a segunda coluna da inversa de \(A\). <span class="pts">· 2 pontos</span></li>
+            <li data-alt="d">Calcule o determinante de \(A\). <span class="pts">· 2 pontos</span></li>
+            <li data-alt="e">Mostre que, se \(a\neq0\), existem \(L=\left(\begin{smallmatrix}1&0\\x&1\end{smallmatrix}\right)\) e \(U=\left(\begin{smallmatrix}y&z\\0&w\end{smallmatrix}\right)\) com \(A=LU\), e determine \(x,y,z,w\) em função de \(a,b,c,d\). <span class="pts">· 2 pontos</span></li>
+          </ul>
+          <a class="sol-btn" href="modulo-02.html#t2-2026" style="text-decoration:none">Resolução completa no módulo 02 →</a>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">T2 · 02 de abril de 2025</span>\(A=\left(\begin{smallmatrix}4&-3&2\\-5&3&-6\\3&2&4\end{smallmatrix}\right)\), \(\mathbf b=(7,14,8)^T\)</span>
+            <span class="q-prova"><a href="doc/testes/T2-2025.pdf">PDF</a></span>
+          </div>
+          <ul class="q-items">
+            <li data-alt="a">Calcule \(\det A\) de forma exata. O sistema possui solução? Ela é única? <span class="pts">· 2 pontos</span></li>
+            <li data-alt="b">Eliminação de Gauss sobre \([A,\mathbf b]\) com condensação pivotal, armazenando na matriz os multiplicadores e calculando \(\mathbf p\). <b>Dois algarismos significativos.</b> <span class="pts">· 2 pontos</span></li>
+            <li data-alt="c">Calcule a solução do sistema, com dois algarismos. Ela é comparável ao obtido em (a)? <span class="pts">· 2 pontos</span></li>
+            <li data-alt="d">Calcule \(\det A\) pela eliminação do item anterior, com dois algarismos. <span class="pts">· 2 pontos</span></li>
+            <li data-alt="e">Calcule a primeira coluna de \(A^{-1}\), com dois algarismos. <span class="pts">· 2 pontos</span></li>
+          </ul>
+          <a class="sol-btn" href="modulo-02.html#t2-2025" style="text-decoration:none">Resolução completa no módulo 02 →</a>
+          <div class="q-idea"><b>O par de questões é desenhado para ser lido junto:</b> 2025 cobra a eliminação à mão com erro de arredondamento visível (\(\det=51\) contra 52 exato); 2026 entrega a eliminação pronta e cobra só o reaproveitamento (novo \(\mathbf b\), coluna da inversa, determinante). Se você resolver as duas, cobre o módulo inteiro.</div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="p3">
+        <div class="eyebrow">Provinha 3</div>
+        <h2>Mínimos quadrados</h2>
+
+        <div class="q-card">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">T3 · 27 de abril de 2026</span>\(f(x)=x|x|\), produto interno discreto em \(x=-2,-1,1,2\)</span>
+            <span class="q-prova"><a href="doc/testes/T3-2026.pdf">PDF</a></span>
+          </div>
+          <ul class="q-items">
+            <li data-alt="a">Esboce o gráfico de \(f\) em \([-2,2]\). <span class="pts">· 2,0 pontos</span></li>
+            <li data-alt="b">\(g_0=1\) e \(g_1=x\) são ortogonais segundo \(\langle u,v\rangle=\sum_{i=0}^{3}u(x_i)v(x_i)\). Construa \(g_2\) de grau 2 ortogonal a \(g_0\) e \(g_1\), subtraindo de \(x^2\) sua projeção ortogonal. <span class="pts">· 3,0 pontos</span></li>
+            <li data-alt="c">Use \(g_0,g_1,g_2\) para obter a projeção ortogonal de \(f\) no espaço dos polinômios de grau \(\le2\). <span class="pts">· 3,0 pontos</span></li>
+            <li data-alt="d">Determine \(a,b,c\) que minimizam \(\sum_{i=0}^{3}[F(x_i)+ax_i^2+bx_i+c]^2\), em que \(F(x)=f(x)+x^2-x-1\). <span class="pts">· 2,0 pontos</span></li>
+          </ul>
+          <a class="sol-btn" href="modulo-03.html#t3-2026" style="text-decoration:none">Resolução completa no módulo 03 →</a>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">T3 · 12 de maio de 2025</span>\(f(x)=\max\{0,x/2\}\), nós \(-4,-2,2,4\), \(\langle u,v\rangle=\int_{-4}^{4}uv\,dx\)</span>
+            <span class="q-prova"><a href="doc/testes/T3-2025.pdf">PDF</a> · <a href="doc/testes/Resolução%20teste%203-2025.pdf">resolução</a></span>
+          </div>
+          <ul class="q-items">
+            <li data-alt="a">Plote \(f\) em \([-4,4]\); determine \(f\) nos nós e o polinômio \(g\) de grau \(\le2\) que minimiza \(\sum_{i=0}^{3}(f(x_i)-g(x_i))^2\). <span class="pts">· 2 pontos</span></li>
+            <li data-alt="b">Por Gram-Schmidt, determine \(\psi_2\) de grau 2 ortogonal a \(\psi_0=1\) e \(\psi_1=x\) segundo (1), com coeficiente de \(x^2\) igual a 1. <span class="pts">· 2 pontos</span></li>
+            <li data-alt="c">Use \(\psi_0,\psi_1,\psi_2\) para achar \(h\) de grau 2 que minimiza \(\int_{-4}^{4}(f-h)^2dx\). <span class="pts">· 2 pontos</span></li>
+            <li data-alt="d">Plote \(f\), \(g\) e \(h\) em \([-4,4]\), e os pontos \(x_0,\dots,x_3\). Os polinômios \(g\) e \(h\) são iguais? Por quê? <span class="pts">· 2 pontos</span></li>
+            <li data-alt="e">Determine o polinômio \(p\) de grau \(\le2\) com coeficiente de \(x^2\) igual a 1 e menor norma induzida por (1). Formule como MMQ contínuo. <span class="pts">· 2 pontos</span></li>
+          </ul>
+          <p class="dim" style="margin-top:0.8rem">O enunciado fornece: \(\int_0^4\psi_2=0\), \(\int_{-4}^4\psi_2=0\), \(\int_0^4\psi_2^2=\frac{4096}{45}\), \(\int_{-4}^4\psi_2^2=\frac{8192}{45}\), \(\int_0^4\frac{x}{2}\psi_2=\frac{32}{3}\), \(\int_{-4}^4\frac{x}{2}\psi_2=0\).</p>
+          <a class="sol-btn" href="modulo-03.html#t3-2025" style="text-decoration:none">Resolução completa no módulo 03 →</a>
+          <div class="q-idea"><b>É a única prova com resolução manuscrita no arquivo.</b> Vale conferir: a resolução escrita apresenta \(h=\frac12+\frac14x+\frac{15}{256}x^2\), que são os coeficientes <b>na base \(\psi\)</b>. Expandido na base \(1,x,x^2\), o termo constante é \(\frac{3}{16}\), não \(\frac12\). O módulo 03 mostra as duas formas.</div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="p4">
+        <div class="eyebrow">Provinha 4</div>
+        <h2>Interpolação polinomial</h2>
+
+        <div class="q-card">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">T4 · 27 de maio de 2026</span>\(f(x)=x\cdot2^x\) nos pontos \(-1,0,1,2\)</span>
+            <span class="q-prova"><a href="doc/testes/T4-2026.pdf">PDF</a></span>
+          </div>
+          <ul class="q-items">
+            <li data-alt="a">Construa a tabela de diferenças divididas nos pontos tabelados. <span class="pts">· 2 pt</span></li>
+            <li data-alt="b">Construa \(p_{2,0}\) com os <b>três primeiros</b> pontos e use-o para aproximar \(f(1/2)\). <span class="pts">· 1,5 pt</span></li>
+            <li data-alt="c">Estime o erro em \(x=1/2\) e compare com o erro "exato". <span class="pts">· 1,5 pt</span></li>
+            <li data-alt="d">Construa \(p_{2,1}\) com os <b>três últimos</b> pontos e aproxime \(f(1/2)\). <span class="pts">· 1,5 pt</span></li>
+            <li data-alt="e">Estime o erro, compare com o exato e diga qual polinômio aproxima melhor — comentando em função da estimativa e do erro exato. <span class="pts">· 1,5 pt</span></li>
+            <li data-alt="f">Construa \(p_3\) de toda a tabela e aproxime \(f(1/2)\). <span class="pts">· 1 pt</span></li>
+            <li data-alt="g">Se \(p_3=a_0+a_1x+a_2x^2+a_3x^3\), determine \(a_3\). <span class="pts">· 1 pt</span></li>
+          </ul>
+          <p class="dim" style="margin-top:0.8rem">Formulário: \(f(x)-p_n(x)=\frac{f^{(n+1)}(t)}{(n+1)!}(x-x_0)\cdots(x-x_n)\) e \(f^{(k)}(x)=(\ln2)^{k-1}(k+x\ln2)2^x\), \(k\ge1\).</p>
+          <a class="sol-btn" href="modulo-04.html#t4-2026" style="text-decoration:none">Resolução completa no módulo 04 →</a>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">T4 · 28 de maio de 2025</span>\(f(x)=\sqrt{x}\): \(x=0{,}36;\,0{,}49;\,0{,}64;\,0{,}81\) → \(\sqrt x=0{,}6;\,0{,}7;\,0{,}8;\,0{,}9\)</span>
+            <span class="q-prova"><a href="doc/testes/T4-2025.pdf">PDF</a></span>
+          </div>
+          <ul class="q-items">
+            <li data-alt="a">Construa a tabela de diferenças divididas. <span class="pts">· 2,0 pt</span></li>
+            <li data-alt="b">Obtenha os polinômios interpoladores na forma de Newton para as subtabelas \(\{0{,}36;0{,}49;0{,}64\}\) e \(\{0{,}49;0{,}64;0{,}81\}\); use-os para aproximar \(\sqrt{0{,}5}\). <span class="pts">· 3,0 pt</span></li>
+            <li data-alt="c">Usando <b>obrigatoriamente</b> a fórmula do erro, estime os erros das duas aproximações. Qual é melhor? <span class="pts">· 3,0 pt</span></li>
+            <li data-alt="d">Obtenha o polinômio interpolador da tabela toda na forma de Newton. Qual a aproximação para \(\sqrt{0{,}5}\)? <span class="pts">· 1,0 pt</span></li>
+            <li data-alt="e">Se expresso como \(a_0+a_1x+a_2x^2+a_3x^3\), qual o valor de \(a_3\)? <span class="pts">· 1,0 pt</span></li>
+          </ul>
+          <a class="sol-btn" href="modulo-04.html#t4-2025" style="text-decoration:none">Resolução completa no módulo 04 →</a>
+          <div class="q-idea"><b>Os itens são os mesmos nos dois anos, na mesma ordem.</b> Tabela → dois polinômios de grau 2 em subtabelas diferentes → erro estimado e exato → comparação → polinômio completo → \(a_3\). É a provinha mais previsível das seis.</div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="p5">
+        <div class="eyebrow">Provinha 5</div>
+        <h2>Integração numérica</h2>
+
+        <div class="q-card">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">T5 · 08 de junho de 2026</span>Aproximar \(\pi\) com \(f(x)=\sqrt{1-x^2}\)</span>
+            <span class="q-prova"><a href="doc/testes/T5-2026.pdf">PDF</a></span>
+          </div>
+          <ul class="q-items">
+            <li data-alt="a">Mostre que \(\pi=-2+8\int_0^{\sqrt2/2}f\,dx\) &nbsp;(1)&nbsp; e \(\pi=4\int_0^1 f\,dx\) &nbsp;(2). <span class="pts">· 2 pontos</span></li>
+            <li data-alt="b">A partir de (1), aproxime \(\pi\) por 2-trapézios e 2-Simpson. <span class="pts">· 2 pontos</span></li>
+            <li data-alt="c">Para aproximar \(\pi\) por (1) com erro \(\le\varepsilon\), qual o erro máximo admissível na aproximação da integral? <span class="pts">· 2 pontos</span></li>
+            <li data-alt="d">Estime o \(m\) que garante erro em \(\pi\) menor que \(\varepsilon=10^{-6}\) usando (1) e \(m\)-trapézios. <span class="pts">· 2 pontos</span></li>
+            <li data-alt="e">A tabela mostra que, ao dobrar \(m\) em \(m\)-Simpson, o erro divide por ~16 com (1) e por ~2,8 com (2). Explique por que a ordem teórica é observada num caso e não no outro. <span class="pts">· 2 pontos</span></li>
+          </ul>
+          <p class="dim" style="margin-top:0.8rem">Formulário (em \(m\)): \(|{\rm erro}|\le\frac{M_2}{12m^2}(b-a)^3\) para \(m\)-trapézios e \(|{\rm erro}|\le\frac{M_4}{2880\,m^4}(b-a)^5\) para \(m\)-Simpson.</p>
+          <a class="sol-btn" href="modulo-05.html#t5-2026" style="text-decoration:none">Resolução completa no módulo 05 →</a>
+          <div class="q-idea"><b>O item (e) é o mais difícil das doze provas</b>, e o único que não se resolve calculando. Resposta curta: em \([0,1]\) a função não é \(C^4\) — as derivadas explodem em \(x=1\) — então \(M_4=\infty\) e a cota não se aplica. A razão observada \(2{,}83\approx2^{1{,}5}\) revela ordem efetiva \(3/2\).</div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">T5 · 08 de junho de 2025</span>\(I=\int_0^1 xe^{-x}dx\)</span>
+            <span class="q-prova"><a href="doc/testes/T5-2025.pdf">PDF</a></span>
+          </div>
+          <ul class="q-items">
+            <li data-alt="a">Calcule \(I\) por trapézios e Simpson com \(x_0=0\), \(x_1=1/2\), \(x_2=1\). <span class="pts">· 2 pt</span></li>
+            <li data-alt="b">Usando <b>obrigatoriamente</b> as expressões do formulário, estime o erro dessas duas aproximações. <span class="pts">· 2 pt</span></li>
+            <li data-alt="c">Calcule \(I\) por trapézios e Simpson com \(x=0;\,1/4;\,1/2;\,3/4;\,1\). <span class="pts">· 2 pt</span></li>
+            <li data-alt="d">Estime o erro dessas duas aproximações. <span class="pts">· 2 pt</span></li>
+            <li data-alt="e">Estime o passo \(h\) para que o erro seja inferior a \(10^{-5}\), para trapézios e para Simpson. <span class="pts">· 2 pt</span></li>
+          </ul>
+          <p class="dim" style="margin-top:0.8rem">Formulário (em \(h\)): \(\left|\int_a^b f-T_n\right|\le\frac{M_2}{12}(b-a)h^2\) e \(\left|\int_a^b f-S_n\right|\le\frac{M_4}{180}(b-a)h^4\).</p>
+          <a class="sol-btn" href="modulo-05.html#t5-2025" style="text-decoration:none">Resolução completa no módulo 05 →</a>
+          <div class="q-idea"><b>Repare na troca de convenção entre os anos:</b> 2025 dá as cotas em função do passo \(h\); 2026, em função do número \(m\) de subdivisões, e com \(2880m^4\) no Simpson — o que implica que lá \(m\) conta <b>painéis</b>, não subintervalos. Leia o formulário antes de escolher a fórmula.</div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="p6">
+        <div class="eyebrow">Provinha 6</div>
+        <h2>EDOs</h2>
+
+        <div class="q-card">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">T6 · 24 de junho de 2026</span>\(v'=-\lambda v+ce^{-\mu t}\), \(v(0)=v_0\), \(0\le t\le1\)</span>
+            <span class="q-prova"><a href="doc/testes/T6-2026.pdf">PDF</a></span>
+          </div>
+          <ul class="q-items">
+            <li data-alt="a">Verifique que, se \(\lambda\neq\mu\), a solução é \(v=v_0e^{-\lambda t}+\frac{c}{\lambda-\mu}(e^{-\mu t}-e^{-\lambda t})\). <span class="pts">· 1,5 pt</span></li>
+            <li data-alt="b">Verifique que, se \(c=0\), a solução é estritamente decrescente em módulo: \(\frac{|v(t+h)|}{|v(t)|}<1\) para todo \(h>0\). &nbsp;(1) <span class="pts">· 1,5 pt</span></li>
+            <li data-alt="c">Com \(c=0\), \(v_0=1\), \(\lambda=3\): resolva por Euler explícito com \(h=1/2\) e \(h=1\). <span class="pts">· 2 pt</span></li>
+            <li data-alt="d">Repita com Euler implícito. <span class="pts">· 2 pt</span></li>
+            <li data-alt="e">Para \(\lambda>0\) qualquer, qual a condição sobre \(h\) para que Euler explícito satisfaça (1) (ou seja absolutamente estável)? E para o implícito? <span class="pts">· 1,5 pt</span></li>
+            <li data-alt="f">O resultado anterior é consistente com os itens (b) e (c)? Comente. <span class="pts">· 1,5 pt</span></li>
+          </ul>
+          <a class="sol-btn" href="modulo-06.html#t6-2026" style="text-decoration:none">Resolução completa no módulo 06 →</a>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">T6 · 30 de junho de 2025</span>\(y'=-\frac{2ty}{1+t^2}\), \(y(0)=1\), \(t_f=1\)</span>
+            <span class="q-prova"><a href="doc/testes/T6-2025.pdf">PDF</a></span>
+          </div>
+          <ul class="q-items">
+            <li data-alt="a">Verifique que \(y(t)=1/(1+t^2)\) é solução do PVI. <span class="pts">· 2,5 pt</span></li>
+            <li data-alt="b">Use Euler explícito com \(h=0{,}5\) para aproximar a solução em \(t=t_f\). Faça o mesmo com Euler implícito. <span class="pts">· 2,5 pt</span></li>
+            <li data-alt="c">Aproxime a solução em \(t=t_f\) com \(h=1\), usando o método de 2ª ordem \(k_1=f(t_i,y_i)\), \(k_2=f(t_i+h,y_i+hk_1)\), \(y_{i+1}=y_i+\frac h2[k_1+k_2]\). <span class="pts">· 2,5 pt</span></li>
+            <li data-alt="d">Para \(y'=-5y\), \(y(0)=y_0\): como escolher \(h\) para que Euler explícito seja absolutamente estável? E o implícito? <span class="pts">· 2,5 pt</span></li>
+          </ul>
+          <a class="sol-btn" href="modulo-06.html#t6-2025" style="text-decoration:none">Resolução completa no módulo 06 →</a>
+          <div class="q-idea"><b>O item de estabilidade apareceu nos dois anos</b>, valendo 2,5 pontos em 2025 e 3 pontos (itens e+f) em 2026. É o conteúdo mais previsível da última provinha — e o único que não dá para resolver só iterando.</div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="como">
+        <div class="eyebrow">Método</div>
+        <h2>Como usar essas provas</h2>
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">1 · antes de estudar</span>
+            <p>Leia o enunciado das duas provas do módulo <b>antes</b> de abrir a teoria. Você passa a saber quais teoremas precisa <em>enunciar</em> e quais só precisa usar — e isso muda a forma de ler a matéria.</p>
+          </div>
+          <div class="card">
+            <span class="tag">2 · uma semana antes</span>
+            <p>Resolva a prova do <b>ano anterior</b> cronometrada, em 50 minutos, com só o formulário que o enunciado dá. Depois confira item a item na resolução do módulo.</p>
+          </div>
+          <div class="card">
+            <span class="tag">3 · na véspera</span>
+            <p>Resolva a do outro ano. Como a estrutura dos itens se repete, a segunda vez treina o reconhecimento: "isto é o item do número de iterações", "isto é o item da coluna da inversa".</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">4 · sempre</span>
+            <p>Escreva as <b>justificativas</b> por extenso, mesmo treinando sozinha. O item que vale mais em quase toda prova é o que pede para justificar, e justificar é uma habilidade de escrita, não de conta.</p>
+          </div>
+        </div>
+        <div class="callout warn">
+          <b>Uma ressalva honesta:</b> este arquivo tem duas amostras por tópico. Dois anos é pouco para garantir um padrão — ele indica a tendência do professor, não um contrato. Use para calibrar o estudo, não para apostar em qual item vai cair.
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> enunciados transcritos dos PDFs em doc/testes</span>
+        <span><i class="k-ext"></i> comentários, comparações e resoluções acrescentados aqui</span>
+      </div>
+      <p class="foot-note">MAP3122 · Arquivo de provinhas — 12 provas de 2025 e 2026</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

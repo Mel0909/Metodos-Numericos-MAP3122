@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 04 · Interpolação polinomial — MAP3122</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">MAP 3122</a></div>
+    <div class="brand-sub">Cálculo Numérico<br>Escola Politécnica da USP<br>Prof. Lucas Franceschini</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Módulo 04 · Interpolação polinomial</span>
+      </div>
+      <div class="tabs">
+        <a href="#unicidade">Unicidade</a>
+        <a href="#lagrange">Lagrange</a>
+        <a href="#newton">Newton &amp; DD</a>
+        <a href="#erro">Fórmula do erro</a>
+        <a href="#nos">Escolha dos nós</a>
+        <a href="#splines">Splines</a>
+        <a href="#t4-2026">Provinha 2026</a>
+        <a href="#t4-2025">Provinha 2025</a>
+        <a href="#ep">No EP</a>
+      </div>
+    </nav>
+
+    <header class="hero solo">
+      <div class="hero-text">
+        <div class="eyebrow">Módulo 04 · tópico 3 da lista · provinha 4</div>
+        <h1><span class="tone-a">O polinômio é único.</span> <span class="tone-b">O que muda é quanto ele custa e o que ele te conta.</span></h1>
+        <p class="hero-sub">Dados \(n+1\) pontos, existe <em>um só</em> polinômio de grau \(\le n\) que passa por todos — Lagrange e Newton são o mesmo objeto escrito de duas maneiras. A forma de Newton ganha porque é incremental: acrescentar um ponto custa um termo, e a tabela de diferenças divididas que você constrói para isso serve também para estimar o erro. As duas provinhas percorreram esse caminho inteiro, com uma tabela de quatro pontos.</p>
+        <div class="hero-meta">
+          <span><b>Provinha</b>4 de 6 · 50 min · 1 questão</span>
+          <span><b>Caiu em</b>28/mai/2025 e 27/mai/2026</span>
+          <span><b>Formulário</b>a fórmula do erro vem dada</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================ -->
+      <section class="panel" id="unicidade">
+        <div class="eyebrow">O ponto de partida</div>
+        <h2>Existência e unicidade</h2>
+        <div class="src-block src-prof">
+          <span class="src-kicker">Teorema</span>
+          <p>Dados \(n+1\) pontos <b>distintos</b> \(x_0,\dots,x_n\) e valores \(y_0,\dots,y_n\), existe um <b>único</b> polinômio \(p_n\) de grau \(\le n\) com \(p_n(x_i)=y_i\) para todo \(i\).</p>
+        </div>
+        <p>Impondo \(p_n(x)=a_0+a_1x+\dots+a_nx^n\) nos nós sai um sistema linear com a matriz de Vandermonde:</p>
+        <div class="eq-block">
+          \[ V=\begin{pmatrix}1&x_0&\cdots&x_0^n\\ 1&x_1&\cdots&x_1^n\\ \vdots&&&\vdots\\ 1&x_n&\cdots&x_n^n\end{pmatrix},
+             \qquad \det V=\prod_{i<j}(x_j-x_i)\neq0 \ \text{se os }x_i\text{ são distintos} \]
+        </div>
+        <p class="dim">Existência e unicidade saem do determinante não nulo. Mas resolver esse sistema é a <b>pior</b> forma de achar o polinômio: Vandermonde é notoriamente mal condicionada. Lagrange e Newton existem para evitá-la.</p>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="lagrange">
+        <div class="eyebrow">Forma 1</div>
+        <h2>Lagrange</h2>
+        <div class="eq-block">
+          \[ p_n(x)=\sum_{i=0}^{n}y_i\,\ell_i(x),\qquad
+             \ell_i(x)=\prod_{\substack{j=0\\ j\neq i}}^{n}\frac{x-x_j}{x_i-x_j} \]
+        </div>
+        <p>Cada \(\ell_i\) vale 1 em \(x_i\) e 0 nos demais nós, então a soma reproduz os \(y_i\) por construção — a demonstração cabe numa linha. O preço: acrescentar um ponto obriga a <b>refazer todos</b> os \(\ell_i\), e avaliar custa \(O(n^2)\) por ponto.</p>
+        <div class="callout">
+          <b>Onde Lagrange é insubstituível:</b> em demonstrações e na dedução das fórmulas de quadratura do módulo 05 — integrar \(\ell_i\) em \([a,b]\) é exatamente de onde saem os pesos de trapézios, Simpson e Newton-Cotes em geral.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="newton">
+        <div class="eyebrow">Forma 2 · a da prova</div>
+        <h2>Newton e as diferenças divididas</h2>
+        <div class="eq-block">
+          \[ p_n(x)=f[x_0]+f[x_0,x_1](x-x_0)+f[x_0,x_1,x_2](x-x_0)(x-x_1)+\dots \]
+          \[ \dots+f[x_0,\dots,x_n](x-x_0)\cdots(x-x_{n-1}) \]
+        </div>
+        <p>Os coeficientes são as diferenças divididas, definidas recursivamente:</p>
+        <div class="eq-block">
+          \[ f[x_i]=f(x_i),\qquad
+             f[x_i,\dots,x_{i+k}]=\frac{f[x_{i+1},\dots,x_{i+k}]-f[x_i,\dots,x_{i+k-1}]}{x_{i+k}-x_i} \]
+        </div>
+
+        <h3>A tabela</h3>
+        <p>Monta-se em colunas, cada uma a partir da anterior. A <b>diagonal superior</b> dá os coeficientes de \(p_n\); as <b>subdiagonais</b> dão os polinômios das subtabelas — e é exatamente isso que as duas provas exploram.</p>
+        <div class="eq-block">
+          \[ \begin{array}{c|cccc}
+             x_0 & f[x_0] & & & \\
+                 &        & f[x_0,x_1] & & \\
+             x_1 & f[x_1] & & f[x_0,x_1,x_2] & \\
+                 &        & f[x_1,x_2] & & f[x_0,x_1,x_2,x_3]\\
+             x_2 & f[x_2] & & f[x_1,x_2,x_3] & \\
+                 &        & f[x_2,x_3] & & \\
+             x_3 & f[x_3] & & &
+             \end{array} \]
+        </div>
+
+        <h3>Três propriedades que valem ponto</h3>
+        <div class="card-grid three">
+          <div class="card">
+            <span class="tag">Simetria</span>
+            <p>\(f[x_0,\dots,x_n]\) não depende da ordem dos nós. Pode reordenar à vontade.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Coeficiente líder</span>
+            <p>Se \(p_n(x)=a_0+\dots+a_nx^n\), então \(a_n=f[x_0,\dots,x_n]\): o último elemento da tabela.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Relação com a derivada</span>
+            <p>\(f[x_0,\dots,x_n]=\dfrac{f^{(n)}(t)}{n!}\) para algum \(t\) no menor intervalo que contém os nós.</p>
+          </div>
+        </div>
+        <div class="callout warn">
+          <b>A segunda propriedade responde um item inteiro, de graça.</b> "Se o polinômio interpolador for expresso na forma \(a_0+a_1x+a_2x^2+a_3x^3\), qual é \(a_3\)?" apareceu em <b>2025 e em 2026</b>, valendo 1 ponto. A resposta é o canto da tabela que você já calculou no item (a). Não expanda nada.
+        </div>
+        <div class="callout">
+          <b>E a terceira explica por que a forma do erro é aquela:</b> acrescentar o nó \(\bar x\) à tabela dá \(f(\bar x)-p_n(\bar x)=f[x_0,\dots,x_n,\bar x]\prod_i(\bar x-x_i)\), e trocar a diferença dividida por \(f^{(n+1)}(t)/(n+1)!\) produz a fórmula do erro do bloco seguinte.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="erro">
+        <div class="eyebrow">O item conceitual</div>
+        <h2>Fórmula do erro</h2>
+        <div class="src-block src-prof">
+          <span class="src-kicker">Como veio no formulário das duas provas</span>
+          <div class="eq-block">
+            \[ f(x)-p_n(x)=\frac{f^{(n+1)}(t)}{(n+1)!}\,(x-x_0)(x-x_1)\cdots(x-x_n) \]
+          </div>
+          <p>para algum \(t\) no menor intervalo fechado \(I\) que contém \(x_0,\dots,x_n\) <b>e</b> o ponto \(x\). Como \(t\) é desconhecido, usa-se a cota:</p>
+          <div class="eq-block">
+            \[ |f(x)-p_n(x)|\le\frac{M_{n+1}}{(n+1)!}\,\bigl|(x-x_0)\cdots(x-x_n)\bigr|,
+               \qquad M_{n+1}=\max_{t\in I}\bigl|f^{(n+1)}(t)\bigr| \]
+          </div>
+        </div>
+
+        <h3>O roteiro para usar a cota</h3>
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag amber">1 · identifique \(I\)</span>
+            <p>É o menor intervalo contendo <b>os nós e o ponto avaliado</b>. Se \(\bar x\) estiver fora do envoltório dos nós (extrapolação), \(I\) cresce — e a cota piora.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">2 · maximize \(|f^{(n+1)}|\) em \(I\)</span>
+            <p>Normalmente a derivada é monótona em \(I\), então basta testar os dois extremos. Vale dizer na prova <em>por que</em> o máximo está ali.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">3 · calcule o produto</span>
+            <p>\(\prod|\bar x-x_i|\) com o \(\bar x\) do enunciado. É um número, não uma função.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">4 · compare com o erro exato</span>
+            <p>O enunciado sempre pede. A cota tem que ser <b>maior</b> que o erro real; se der menor, há erro de conta em algum lugar.</p>
+          </div>
+        </div>
+
+        <div class="callout trap">
+          <b>A cota é uma cota, não uma previsão.</b> Em T4-2026 ela vale 0,22 e 0,53 para erros reais de 0,105 e 0,207 — fator 2 nos dois casos, e aí ela ordena certo. Em T4-2025 as duas cotas dão praticamente o mesmo número (1,58×10⁻⁴ e 1,61×10⁻⁴) para erros reais de 7,3×10⁻⁵ e 9,7×10⁻⁵. Responda sobre o que a cota <em>mostra</em>, não sobre o que você gostaria que ela mostrasse.
+        </div>
+
+        <h3>A leitura qualitativa que a prova quer</h3>
+        <p>O fator \(\prod|\bar x-x_i|\) é pequeno quando \(\bar x\) está <b>no meio</b> dos nós e cresce depressa perto das bordas ou fora delas. Daí as duas regras práticas do módulo:</p>
+        <div class="eq-block">
+          \[ \text{interpolar}\ \gg\ \text{extrapolar};\qquad
+             \text{nós centrados em } \bar x\ \gg\ \text{nós deslocados} \]
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="nos">
+        <div class="eyebrow">Grau alto</div>
+        <h2>Runge e os nós de Chebyshev</h2>
+        <p>Aumentar o grau <b>não</b> melhora a aproximação necessariamente. O exemplo de Runge, \(f(x)=\dfrac{1}{1+25x^2}\) em \([-1,1]\) com nós igualmente espaçados, diverge nas bordas conforme \(n\) cresce: \(M_{n+1}\) explode mais rápido do que \((n+1)!\) consegue amortecer.</p>
+        <p>A saída é escolher os nós que minimizam \(\max_x\bigl|\prod(x-x_i)\bigr|\) — os zeros do polinômio de Chebyshev, concentrados nas extremidades:</p>
+        <div class="eq-block">
+          \[ x_i=\frac{a+b}{2}+\frac{b-a}{2}\cos\!\left(\frac{(2i+1)\pi}{2n+2}\right),\qquad i=0,\dots,n \]
+        </div>
+        <div class="callout">
+          <b>A conexão com o módulo 03:</b> esses nós são os zeros do \(n{+}1\)-ésimo polinômio ortogonal segundo o produto interno com peso \((1-x^2)^{-1/2}\). É a mesma propriedade de "mônico de menor norma" do item (e) de T3-2025, aplicada a outro produto interno. Os dois módulos são a mesma álgebra.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="splines">
+        <div class="eyebrow">A alternativa</div>
+        <h2>Splines</h2>
+        <p>Em vez de um polinômio de grau alto, vários de grau baixo colados com suavidade. A spline cúbica usa um cúbico em cada subintervalo, impondo continuidade de \(S\), \(S'\) e \(S''\) nos nós internos.</p>
+        <div class="table-wrap">
+        <table class="ntable">
+          <thead><tr><th>Condição</th><th>Quantas</th><th>Resultado</th></tr></thead>
+          <tbody>
+            <tr><td class="txt">\(S(x_i)=y_i\) nos dois lados de cada nó</td><td>\(2n\)</td><td class="txt">interpola</td></tr>
+            <tr><td class="txt">\(S'\) e \(S''\) contínuas nos nós internos</td><td>\(2(n-1)\)</td><td class="txt">suavidade \(C^2\)</td></tr>
+            <tr><td class="txt">condições de contorno</td><td>2</td><td class="txt">natural (\(S''=0\)) ou fixada (\(S'\) dada)</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="dim">Total \(4n\) equações para \(4n\) incógnitas, num sistema <b>tridiagonal</b> — resolvido em \(O(n)\) pelo algoritmo de Thomas, que é a eliminação de Gauss do módulo 02 especializada. Não caiu nas provinhas de 2025 e 2026, mas é matéria e aparece em EP com frequência.</p>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="t4-2026" style="border-left:3px solid var(--amber)">
+        <div class="eyebrow">Provinha resolvida</div>
+        <h2>Provinha 4 · 27 de maio de 2026</h2>
+        <div class="given-box">
+          <span><b>Função:</b> \(f(x)=x\cdot 2^{x}\)</span>
+          <span><b>Nós:</b> \(-1,\,0,\,1,\,2\)</span>
+          <span><b>Formulário:</b> \(f^{(k)}(x)=(\ln 2)^{k-1}(k+x\ln 2)2^{x}\)</span>
+        </div>
+
+        <div class="q-card" style="margin-top:1.4rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item a · 2 pontos</span>Construa a tabela de diferenças divididas.</span>
+            <span class="q-prova">T4 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <p>Valores: \(f(-1)=-1\cdot2^{-1}=-\tfrac12\), \(f(0)=0\), \(f(1)=2\), \(f(2)=2\cdot4=8\).</p>
+            <div class="table-wrap">
+            <table class="ntable">
+              <thead><tr><th>\(x_i\)</th><th>\(f[x_i]\)</th><th>1ª ordem</th><th>2ª ordem</th><th>3ª ordem</th></tr></thead>
+              <tbody>
+                <tr><td>−1</td><td>−1/2</td><td></td><td></td><td></td></tr>
+                <tr><td></td><td></td><td>1/2</td><td></td><td></td></tr>
+                <tr><td>0</td><td>0</td><td></td><td>3/4</td><td></td></tr>
+                <tr><td></td><td></td><td>2</td><td></td><td class="good"><b>5/12</b></td></tr>
+                <tr><td>1</td><td>2</td><td></td><td>2</td><td></td></tr>
+                <tr><td></td><td></td><td>6</td><td></td><td></td></tr>
+                <tr><td>2</td><td>8</td><td></td><td></td><td></td></tr>
+              </tbody>
+            </table>
+            </div>
+            <div class="eq-block">
+              \[ f[x_0,x_1]=\frac{0-(-\frac12)}{0-(-1)}=\frac12,\quad
+                 f[x_1,x_2]=\frac{2-0}{1-0}=2,\quad
+                 f[x_2,x_3]=\frac{8-2}{2-1}=6 \]
+              \[ f[x_0,x_1,x_2]=\frac{2-\frac12}{1-(-1)}=\frac34,\quad
+                 f[x_1,x_2,x_3]=\frac{6-2}{2-0}=2,\quad
+                 f[x_0,\dots,x_3]=\frac{2-\frac34}{2-(-1)}=\frac{5}{12} \]
+            </div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">itens b e c · 1,5 + 1,5 ponto</span>\(p_{2,0}\) nos três primeiros pontos, aproximação de \(f(1/2)\), estimativa do erro e comparação com o erro exato.</span>
+            <span class="q-prova">T4 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">b</span>
+              <div class="step-body">
+                <div class="step-title">Polinômio nos nós \(-1,0,1\)</div>
+                <div class="eq-block">
+                  \[ p_{2,0}(x)=-\tfrac12+\tfrac12(x+1)+\tfrac34(x+1)x \]
+                  \[ p_{2,0}\!\left(\tfrac12\right)=-\tfrac12+\tfrac12\cdot\tfrac32+\tfrac34\cdot\tfrac32\cdot\tfrac12
+                     =-\tfrac12+\tfrac34+\tfrac9{16}=\tfrac{13}{16}=0{,}8125 \]
+                </div>
+                <p>Valor exato: \(f(1/2)=\tfrac12\sqrt2=0{,}7071068\).</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">c</span>
+              <div class="step-body">
+                <div class="step-title">Estimativa do erro</div>
+                <p>\(n=2\), então precisa de \(f'''\). Pelo formulário, \(f'''(x)=(\ln2)^{2}(3+x\ln2)2^{x}\), que é crescente — maximize no extremo direito de \(I\).</p>
+                <p>\(I=\) menor intervalo contendo \(\{-1,0,1\}\) e \(\bar x=\tfrac12\), ou seja \(I=[-1,1]\):</p>
+                <div class="eq-block">
+                  \[ M_3=\bigl|f'''(1)\bigr|=(0{,}480453)(3+0{,}693147)(2)=3{,}548767 \]
+                  \[ \Bigl|\bigl(\tfrac12+1\bigr)\bigl(\tfrac12-0\bigr)\bigl(\tfrac12-1\bigr)\Bigr|
+                     =\tfrac32\cdot\tfrac12\cdot\tfrac12=0{,}375 \]
+                  \[ |E|\le\frac{3{,}548767}{3!}\,(0{,}375)=0{,}221798 \]
+                </div>
+                <div class="table-wrap">
+                <table class="ntable">
+                  <thead><tr><th></th><th>valor</th></tr></thead>
+                  <tbody>
+                    <tr><td class="txt">erro estimado</td><td>0,2218</td></tr>
+                    <tr class="hl"><td class="txt">erro exato \(|0{,}7071068-0{,}8125|\)</td><td>0,1054</td></tr>
+                  </tbody>
+                </table>
+                </div>
+                <p>A cota é cerca de 2× o erro real — coerente, já que \(M_3\) foi tomada no máximo de \(I\) enquanto o \(t\) verdadeiro está perto de \(\bar x=1/2\).</p>
+              </div>
+            </div>
+            <div class="final-answer">\(p_{2,0}(1/2)=\tfrac{13}{16}=0{,}8125\); &nbsp; \(|E|\le0{,}2218\); &nbsp; erro exato \(0{,}1054\)</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">itens d e e · 1,5 + 1,5 ponto</span>\(p_{2,1}\) nos três últimos pontos; erro estimado e exato; qual dos dois aproxima melhor \(f(1/2)\) e por quê.</span>
+            <span class="q-prova">T4 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">d</span>
+              <div class="step-body">
+                <div class="step-title">Polinômio nos nós \(0,1,2\)</div>
+                <div class="eq-block">
+                  \[ p_{2,1}(x)=0+2(x-0)+2(x-0)(x-1)=2x+2x(x-1) \]
+                  \[ p_{2,1}\!\left(\tfrac12\right)=1+2\cdot\tfrac12\cdot\left(-\tfrac12\right)=1-\tfrac12=\tfrac12 \]
+                </div>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">e</span>
+              <div class="step-body">
+                <div class="step-title">Erro e comparação</div>
+                <p>Agora \(I=[0,2]\) e o máximo de \(f'''\) está em \(x=2\):</p>
+                <div class="eq-block">
+                  \[ M_3=(0{,}480453)(3+2\ln2)(4)=(0{,}480453)(4{,}386294)(4)=8{,}429633 \]
+                  \[ \Bigl|\tfrac12\cdot\left(\tfrac12-1\right)\cdot\left(\tfrac12-2\right)\Bigr|=\tfrac12\cdot\tfrac12\cdot\tfrac32=0{,}375 \]
+                  \[ |E|\le\frac{8{,}429633}{6}(0{,}375)=0{,}526852 \]
+                </div>
+                <div class="table-wrap">
+                <table class="ntable">
+                  <thead><tr><th>Polinômio</th><th>nós</th><th>\(p(1/2)\)</th><th>cota de erro</th><th>erro exato</th></tr></thead>
+                  <tbody>
+                    <tr class="hl"><td>\(p_{2,0}\)</td><td>−1, 0, 1</td><td>0,8125</td><td class="good">0,2218</td><td class="good">0,1054</td></tr>
+                    <tr><td>\(p_{2,1}\)</td><td>0, 1, 2</td><td>0,5000</td><td class="bad">0,5269</td><td class="bad">0,2071</td></tr>
+                  </tbody>
+                </table>
+                </div>
+                <p><b>\(p_{2,0}\) aproxima melhor</b>, e a estimativa previu isso corretamente — a cota dele é menos da metade da do outro.</p>
+                <p><b>Por quê:</b> o produto \(\prod|\bar x-x_i|\) é idêntico nos dois casos (0,375), então toda a diferença vem de \(M_3\). A função \(x\,2^x\) e suas derivadas crescem exponencialmente, de modo que o intervalo \([0,2]\) contém valores de \(f'''\) muito maiores do que \([-1,1]\). Em outras palavras: o segundo conjunto de nós está deslocado para a região onde a função é "mais difícil".</p>
+              </div>
+            </div>
+            <div class="final-answer">\(p_{2,1}(1/2)=\tfrac12\); &nbsp;\(|E|\le0{,}5269\); &nbsp;erro exato \(0{,}2071\). &nbsp;\(p_{2,0}\) é melhor.</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">itens f e g · 1 + 1 ponto</span>Polinômio \(p_3\) de toda a tabela e aproximação de \(f(1/2)\); e o coeficiente \(a_3\) na forma \(a_0+a_1x+a_2x^2+a_3x^3\).</span>
+            <span class="q-prova">T4 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">f</span>
+              <div class="step-body">
+                <div class="step-title">Um termo a mais, só isso</div>
+                <p>Essa é a vantagem da forma de Newton: \(p_3=p_{2,0}+\) um termo.</p>
+                <div class="eq-block">
+                  \[ p_3(x)=p_{2,0}(x)+\tfrac{5}{12}(x+1)x(x-1) \]
+                  \[ p_3\!\left(\tfrac12\right)=\tfrac{13}{16}+\tfrac{5}{12}\cdot\tfrac32\cdot\tfrac12\cdot\left(-\tfrac12\right)
+                     =\tfrac{13}{16}-\tfrac{5}{32}=\tfrac{21}{32}=0{,}65625 \]
+                </div>
+                <p class="dim">Erro exato: \(|0{,}7071068-0{,}65625|=5{,}09\times10^{-2}\) — metade do erro de \(p_{2,0}\). O grau 3 ajudou, mas não espetacularmente: \(\bar x=1/2\) continua numa região onde a função cresce rápido.</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">g</span>
+              <div class="step-body">
+                <div class="step-title">O coeficiente líder</div>
+                <p>Nenhuma expansão necessária: \(a_3\) é o coeficiente do termo de maior grau de \(p_3\), e na forma de Newton esse termo é \(f[x_0,x_1,x_2,x_3]\,x^3+\dots\)</p>
+              </div>
+            </div>
+            <div class="final-answer">\(p_3(1/2)=\tfrac{21}{32}=0{,}65625\) &nbsp;·&nbsp; \(a_3=f[x_0,x_1,x_2,x_3]=\dfrac{5}{12}\)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="t4-2025" style="border-left:3px solid var(--amber)">
+        <div class="eyebrow">Provinha resolvida</div>
+        <h2>Provinha 4 · 28 de maio de 2025</h2>
+        <p>Mesma estrutura, mas com uma tabela de valores "redondos": os nós são quadrados perfeitos de 0,6 a 0,9, então \(\sqrt{x_i}\) sai exato. O alvo é \(\sqrt{0{,}5}\).</p>
+        <div class="given-box">
+          <span><b>Função:</b> \(f(x)=\sqrt{x}\)</span>
+          <span><b>Tabela:</b> \(x=0{,}36;\,0{,}49;\,0{,}64;\,0{,}81\) → \(\sqrt x=0{,}6;\,0{,}7;\,0{,}8;\,0{,}9\)</span>
+        </div>
+
+        <div class="q-card" style="margin-top:1.4rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">itens a e b · 2 + 3 pontos</span>Tabela de diferenças divididas; polinômios de Newton nas subtabelas \(\{0{,}36;0{,}49;0{,}64\}\) e \(\{0{,}49;0{,}64;0{,}81\}\); aproximar \(\sqrt{0{,}5}\).</span>
+            <span class="q-prova">T4 · 2025</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="table-wrap">
+            <table class="ntable">
+              <thead><tr><th>\(x_i\)</th><th>\(f[x_i]\)</th><th>1ª ordem</th><th>2ª ordem</th><th>3ª ordem</th></tr></thead>
+              <tbody>
+                <tr><td>0,36</td><td>0,6</td><td></td><td></td><td></td></tr>
+                <tr><td></td><td></td><td>0,7692308</td><td></td><td></td></tr>
+                <tr><td>0,49</td><td>0,7</td><td></td><td>−0,3663004</td><td></td></tr>
+                <tr><td></td><td></td><td>0,6666667</td><td></td><td class="good"><b>0,2693385</b></td></tr>
+                <tr><td>0,64</td><td>0,8</td><td></td><td>−0,2450980</td><td></td></tr>
+                <tr><td></td><td></td><td>0,5882353</td><td></td><td></td></tr>
+                <tr><td>0,81</td><td>0,9</td><td></td><td></td><td></td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p class="dim">Todas as 1ªs ordens são \(0{,}1/\Delta x\), porque os valores de \(\sqrt x\) sobem de 0,1 em 0,1.</p>
+            <div class="eq-block">
+              \[ p_A(x)=0{,}6+0{,}7692308(x-0{,}36)-0{,}3663004(x-0{,}36)(x-0{,}49) \]
+              \[ p_A(0{,}5)=0{,}6+0{,}7692308(0{,}14)-0{,}3663004(0{,}14)(0{,}01)=\mathbf{0{,}7071795} \]
+            </div>
+            <div class="eq-block">
+              \[ p_B(x)=0{,}7+0{,}6666667(x-0{,}49)-0{,}2450980(x-0{,}49)(x-0{,}64) \]
+              \[ p_B(0{,}5)=0{,}7+0{,}6666667(0{,}01)-0{,}2450980(0{,}01)(-0{,}14)=\mathbf{0{,}7070098} \]
+            </div>
+            <div class="final-answer">\(p_A(0{,}5)=0{,}7071795\) e \(p_B(0{,}5)=0{,}7070098\) &nbsp;(exato: \(\sqrt{0{,}5}=0{,}7071068\))</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item c · 3 pontos</span>Estime os erros das duas aproximações pela fórmula do erro. Qual aproximação é melhor?</span>
+            <span class="q-prova">T4 · 2025</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <div class="step-title">A terceira derivada</div>
+                <div class="eq-block">
+                  \[ f(x)=x^{1/2},\quad f'=\tfrac12x^{-1/2},\quad f''=-\tfrac14x^{-3/2},\quad
+                     f'''=\tfrac38x^{-5/2} \]
+                </div>
+                <p>\(f'''\) é <b>decrescente</b> e positiva, logo o máximo fica no extremo <b>esquerdo</b> de \(I\).</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <div class="step-title">As duas cotas</div>
+                <div class="table-wrap">
+                <table class="ntable">
+                  <thead><tr><th></th><th>\(p_A\) · nós 0,36·0,49·0,64</th><th>\(p_B\) · nós 0,49·0,64·0,81</th></tr></thead>
+                  <tbody>
+                    <tr><td class="txt">\(I\) (nós + 0,5)</td><td>[0,36; 0,64]</td><td>[0,49; 0,81]</td></tr>
+                    <tr><td class="txt">\(M_3=\frac38 (\min I)^{-5/2}\)</td><td>4,82253</td><td>2,23121</td></tr>
+                    <tr><td class="txt">\(\prod|0{,}5-x_i|\)</td><td>(0,14)(0,01)(0,14) = 1,96 × 10⁻⁴</td><td>(0,01)(0,14)(0,31) = 4,34 × 10⁻⁴</td></tr>
+                    <tr class="hl"><td class="txt">cota \(=\frac{M_3}{6}\prod\)</td><td class="good">1,575 × 10⁻⁴</td><td class="bad">1,614 × 10⁻⁴</td></tr>
+                    <tr><td class="txt">erro exato</td><td class="good">7,27 × 10⁻⁵</td><td class="bad">9,70 × 10⁻⁵</td></tr>
+                  </tbody>
+                </table>
+                </div>
+              </div>
+            </div>
+            <div class="final-answer">\(p_A\) é melhor — tanto pela cota (1,575 contra 1,614 × 10⁻⁴) quanto pelo erro exato (7,27 contra 9,70 × 10⁻⁵).</div>
+            <div class="q-idea"><b>Diga que as cotas quase empatam.</b> Aqui os dois efeitos se opõem: \(p_B\) tem \(M_3\) menos da metade (nós mais à direita, onde \(\sqrt x\) é bem mais suave), mas produto 2,2× maior — porque 0,5 está colado no nó de borda 0,49, enquanto nos nós de \(p_A\) ele fica bem no meio. Um efeito quase cancela o outro e a cota só decide por 2%. Reconhecer essa tensão é o que o item de 3 pontos está pedindo; responder só "\(p_A\), porque a cota é menor" entrega a conta sem a leitura.</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">itens d e e · 1 + 1 ponto</span>Polinômio de toda a tabela na forma de Newton e aproximação de \(\sqrt{0{,}5}\); valor de \(a_3\).</span>
+            <span class="q-prova">T4 · 2025</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="eq-block">
+              \[ p_3(x)=p_A(x)+0{,}2693385\,(x-0{,}36)(x-0{,}49)(x-0{,}64) \]
+              \[ p_3(0{,}5)=0{,}7071795+0{,}2693385\,(0{,}14)(0{,}01)(-0{,}14)=0{,}7071795-5{,}28\times10^{-5} \]
+            </div>
+            <div class="table-wrap">
+            <table class="ntable">
+              <thead><tr><th>aproximação</th><th>valor</th><th>erro</th></tr></thead>
+              <tbody>
+                <tr><td>\(p_A(0{,}5)\)</td><td>0,7071795</td><td>7,27 × 10⁻⁵</td></tr>
+                <tr><td>\(p_B(0{,}5)\)</td><td>0,7070098</td><td>9,70 × 10⁻⁵</td></tr>
+                <tr class="hl"><td>\(p_3(0{,}5)\)</td><td>0,7071267</td><td class="good">1,99 × 10⁻⁵</td></tr>
+                <tr><td>exato</td><td>0,7071068</td><td>—</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <div class="final-answer">\(p_3(0{,}5)=0{,}7071267\) &nbsp;·&nbsp; \(a_3=f[x_0,x_1,x_2,x_3]=0{,}2693385\)</div>
+            <div class="q-idea"><b>O quarto ponto reduziu o erro por um fator 3,7</b> — bem mais do que em 2026 (fator 2). Faz sentido: \(\sqrt x\) é muito mais bem comportada em \([0{,}36;\,0{,}81]\) do que \(x\,2^x\) em \([-1,2]\), então acrescentar grau de fato ajuda.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="ep">
+        <div class="eyebrow">No EP</div>
+        <h2>As rotinas em Python</h2>
+        <div class="pyblock"><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> <span class="fn">dif_divididas</span>(x, y):
+    <span class="st">"""Devolve a tabela completa; a linha 0 sao os coeficientes de Newton."""</span>
+    n = <span class="fn">len</span>(x); T = np.zeros((n, n)); T[:, <span class="nu">0</span>] = y
+    <span class="kw">for</span> k <span class="kw">in</span> <span class="fn">range</span>(<span class="nu">1</span>, n):
+        T[:n-k, k] = (T[<span class="nu">1</span>:n-k+<span class="nu">1</span>, k-<span class="nu">1</span>] - T[:n-k, k-<span class="nu">1</span>]) / (x[k:] - x[:n-k])
+    <span class="kw">return</span> T
+
+<span class="kw">def</span> <span class="fn">newton_eval</span>(x, coef, z):
+    <span class="st">"""Avalia por Horner: O(n) por ponto, estavel."""</span>
+    p = coef[-<span class="nu">1</span>] * np.ones_like(np.asarray(z, <span class="fn">float</span>))
+    <span class="kw">for</span> k <span class="kw">in</span> <span class="fn">reversed</span>(<span class="fn">range</span>(<span class="fn">len</span>(coef)-<span class="nu">1</span>)):
+        p = p * (z - x[k]) + coef[k]
+    <span class="kw">return</span> p
+
+<span class="cm"># uso: coeficientes = primeira linha da tabela</span>
+T = dif_divididas(x, y)
+p_em_z = newton_eval(x, T[<span class="nu">0</span>], z)
+a_lider = T[<span class="nu">0</span>, -<span class="nu">1</span>]        <span class="cm"># = a_n, o coeficiente de x^n</span>
+</div>
+        <div class="callout">
+          <b>Teste de mesa:</b> com <code>x = [-1,0,1,2]</code> e <code>y = [-0.5,0,2,8]</code> a primeira linha da tabela tem de ser <code>[-0.5, 0.5, 0.75, 0.4166667]</code> e <code>newton_eval(x, T[0], 0.5)</code> deve dar <code>0.65625</code>. O EP típico desse módulo pede ainda o gráfico do erro \(|f(x)-p_n(x)|\) em malha fina, para ver o erro se anular nos nós e crescer nas bordas — é onde o fenômeno de Runge aparece sozinho.
+        </div>
+      </section>
+
+      <a class="next-module" href="modulo-05.html">
+        <span>
+          <span class="nm-label">Próximo módulo</span>
+          <span class="nm-title">05 · Integração numérica</span>
+        </span>
+        <span class="nm-arrow">→</span>
+      </a>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> enunciado e formulário das provinhas T4-2025 e T4-2026</span>
+        <span><i class="k-ext"></i> teoria, deduções e valores numéricos recalculados aqui</span>
+      </div>
+      <p class="foot-note">MAP3122 · Módulo 04 — Interpolação polinomial</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

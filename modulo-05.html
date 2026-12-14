@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 05 · Integração numérica — MAP3122</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">MAP 3122</a></div>
+    <div class="brand-sub">Cálculo Numérico<br>Escola Politécnica da USP<br>Prof. Lucas Franceschini</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Módulo 05 · Integração numérica</span>
+      </div>
+      <div class="tabs">
+        <a href="#origem">De onde vêm</a>
+        <a href="#trapezios">Trapézios</a>
+        <a href="#simpson">Simpson</a>
+        <a href="#erros">Erros</a>
+        <a href="#convencao">h ou m?</a>
+        <a href="#passo">Escolha do passo</a>
+        <a href="#gauss">Gauss</a>
+        <a href="#t5-2026">Provinha 2026</a>
+        <a href="#t5-2025">Provinha 2025</a>
+        <a href="#ep">No EP</a>
+      </div>
+    </nav>
+
+    <header class="hero solo">
+      <div class="hero-text">
+        <div class="eyebrow">Módulo 05 · tópico 4 da lista · provinha 5</div>
+        <h1><span class="tone-a">Duas fórmulas de três linhas.</span> <span class="tone-b">E uma cota de erro que você precisa saber quando não usar.</span></h1>
+        <p class="hero-sub">Trapézios e Simpson se aprendem em dez minutos. O módulo inteiro está nas cotas de erro: de onde saem, como se inverte para achar o passo necessário, e — o item mais difícil das duas provas — o que acontece quando a função não tem as derivadas que a cota exige. Em 2026 a questão toda foi construída em torno desse último ponto.</p>
+        <div class="hero-meta">
+          <span><b>Provinha</b>5 de 6 · 50 min · 1 questão</span>
+          <span><b>Caiu em</b>08/jun/2025 e 08/jun/2026</span>
+          <span><b>Formulário</b>as cotas vêm dadas — em convenções diferentes</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================ -->
+      <section class="panel" id="origem">
+        <div class="eyebrow">A ideia</div>
+        <h2>De onde vêm as fórmulas</h2>
+        <p>Toda fórmula de Newton-Cotes nasce do módulo 04: troque \(f\) pelo polinômio que a interpola em \(n+1\) pontos igualmente espaçados e integre <em>o polinômio</em>, que é exato.</p>
+        <div class="eq-block">
+          \[ \int_a^b f(x)\,dx\;\approx\;\int_a^b p_n(x)\,dx=\sum_{i=0}^{n}\underbrace{\left(\int_a^b \ell_i(x)\,dx\right)}_{w_i}f(x_i) \]
+        </div>
+        <p>Os pesos \(w_i\) são integrais dos polinômios de Lagrange — independem de \(f\), e por isso se tabelam de uma vez:</p>
+        <div class="table-wrap">
+        <table class="ntable">
+          <thead><tr><th>\(n\)</th><th>Nome</th><th>Fórmula em \([a,b]\), \(h=(b-a)/n\)</th><th>Grau de exatidão</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="txt">Trapézio</td><td class="txt">\(\frac{h}{2}(f_0+f_1)\)</td><td>1</td></tr>
+            <tr class="hl"><td>2</td><td class="txt">Simpson (1/3)</td><td class="txt">\(\frac{h}{3}(f_0+4f_1+f_2)\)</td><td class="good">3</td></tr>
+            <tr><td>3</td><td class="txt">Simpson 3/8</td><td class="txt">\(\frac{3h}{8}(f_0+3f_1+3f_2+f_3)\)</td><td>3</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <b>O "ganho de graça" de Simpson:</b> construído para ser exato até grau 2, ele acaba sendo exato até grau <b>3</b>. O erro da parábola num cúbico é ímpar em torno do ponto médio e se cancela. É por isso que o erro de Simpson envolve \(f^{(4)}\), não \(f^{(3)}\) — e por isso ele é tão melhor que o trapézio por um custo quase igual.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="trapezios">
+        <div class="eyebrow">Método 1</div>
+        <h2>Trapézios</h2>
+        <p>Divida \([a,b]\) em \(m\) subintervalos de largura \(h=(b-a)/m\) e some um trapézio em cada:</p>
+        <div class="eq-block">
+          \[ T_m=h\left[\frac{f_0}{2}+f_1+f_2+\dots+f_{m-1}+\frac{f_m}{2}\right] \]
+        </div>
+        <p class="dim">Os extremos entram com peso meio; todos os internos, com peso um. Não há restrição sobre \(m\).</p>
+        <div class="callout warn">
+          <b>Sinal do erro:</b> \(E=-\frac{(b-a)h^2}{12}f''(\xi)\). Se \(f\) é <b>convexa</b> (\(f''>0\)), os trapézios ficam acima da curva e \(T_m\) <b>superestima</b> a integral; se é côncava, subestima. Isso dá uma conferência qualitativa grátis: em T5-2025, \(f=xe^{-x}\) é côncava em \([0,1]\) (\(f''=(x-2)e^{-x}<0\)), e de fato \(T_m=0{,}2436<0{,}2642=I\).
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="simpson">
+        <div class="eyebrow">Método 2</div>
+        <h2>Simpson composto</h2>
+        <p>Cada painel de Simpson consome <b>dois</b> subintervalos. Com \(n\) subintervalos (\(n\) par) e \(h=(b-a)/n\):</p>
+        <div class="eq-block">
+          \[ S_n=\frac{h}{3}\Bigl[f_0+4\bigl(f_1+f_3+\dots+f_{n-1}\bigr)+2\bigl(f_2+f_4+\dots+f_{n-2}\bigr)+f_n\Bigr] \]
+        </div>
+        <div class="callout trap">
+          <b>\(n\) tem que ser par.</b> O padrão de pesos é \(1,4,2,4,2,\dots,4,1\) — começa e termina em 1, e os índices ímpares sempre levam 4. Se der um 4 seguido de outro 4, ou se o último peso antes do \(f_n\) não for 4, a conta está errada. Para \(n=4\): \(1,4,2,4,1\).
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="erros">
+        <div class="eyebrow">O centro do módulo</div>
+        <h2>Cotas de erro</h2>
+        <div class="src-block src-prof">
+          <span class="src-kicker">Como vieram no formulário</span>
+          <div class="eq-block">
+            \[ \left|\int_a^b f\,dx-T_m\right|\le\frac{M_2}{12}(b-a)h^{2},\qquad M_2=\max_{x\in[a,b]}|f''(x)| \]
+            \[ \left|\int_a^b f\,dx-S_n\right|\le\frac{M_4}{180}(b-a)h^{4},\qquad M_4=\max_{x\in[a,b]}\bigl|f^{(4)}(x)\bigr| \]
+          </div>
+        </div>
+
+        <div class="callout trap">
+          <b>A hipótese que o formulário não escreve, mas a prova cobra:</b> a primeira cota exige \(f\in C^2[a,b]\); a segunda, \(f\in C^4[a,b]\). <b>No intervalo fechado.</b> Se alguma derivada explode num extremo, \(M_2\) ou \(M_4\) é \(+\infty\) e a cota não diz nada — o método ainda converge, só que mais devagar do que a ordem teórica. Essa é a resposta do último item de T5-2026, que vale 2 pontos.
+        </div>
+
+        <h3>Ordem de convergência</h3>
+        <p>Como \(h\propto 1/m\), as cotas dizem que o erro de trapézios é \(O(h^2)=O(m^{-2})\) e o de Simpson, \(O(h^4)=O(m^{-4})\). A forma de <em>verificar</em> isso numericamente, que é o que o EP pede:</p>
+        <div class="eq-block">
+          \[ \text{dobrar }m \;\Longrightarrow\;
+             \frac{E_{m}}{E_{2m}}\approx 2^{p}
+             \quad\begin{cases}2^2=4 & \text{trapézios}\\ 2^4=16 & \text{Simpson}\end{cases} \]
+        </div>
+        <p class="dim">A tabela de T5-2026 traz exatamente essa razão, e a resposta do item (e) é que ela vale 16 numa coluna e 2,83 na outra. Como \(2{,}83\approx2^{1{,}5}\), a ordem efetiva lá é \(1{,}5\) — não 4.</p>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="convencao">
+        <div class="eyebrow">Armadilha de notação</div>
+        <h2>\(h\) ou \(m\)? As duas provas usam convenções diferentes</h2>
+        <p>Este é um detalhe puramente de leitura do formulário, e custa a questão inteira se passar batido.</p>
+
+        <div class="table-wrap">
+        <table class="ntable">
+          <thead><tr><th></th><th>Formulário de 2025 (em \(h\))</th><th>Formulário de 2026 (em \(m\))</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="txt">Trapézios</td>
+              <td class="txt">\(\frac{M_2}{12}(b-a)h^2\)</td>
+              <td class="txt">\(\frac{M_2}{12m^2}(b-a)^3\)</td>
+            </tr>
+            <tr>
+              <td class="txt">Simpson</td>
+              <td class="txt">\(\frac{M_4}{180}(b-a)h^4\)</td>
+              <td class="txt">\(\frac{M_4}{2880\,m^4}(b-a)^5\)</td>
+            </tr>
+            <tr>
+              <td class="txt">O que \(m\) conta</td>
+              <td class="txt">—</td>
+              <td class="txt"><b>trapézios:</b> subintervalos<br><b>Simpson:</b> <span class="bad">painéis</span> (= \(2m\) subintervalos)</td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+
+        <p>As duas são a mesma fórmula. Para trapézios basta \(h=(b-a)/m\). Para Simpson, repare:</p>
+        <div class="eq-block">
+          \[ \frac{M_4}{180}(b-a)h^4 \;\text{com}\; h=\frac{b-a}{2m}
+             \;=\;\frac{M_4}{180}\cdot\frac{(b-a)^5}{16\,m^4}
+             \;=\;\frac{M_4\,(b-a)^5}{2880\,m^4}\quad\checkmark \]
+        </div>
+        <div class="callout warn">
+          <b>Leitura prática de "\(m\)-Simpson":</b> em 2026, \(m\)-Simpson usa \(2m\) subintervalos e \(2m+1\) pontos. Então "2-Simpson" significa <b>4 subintervalos, 5 pontos</b> — e não 3 pontos. O \(2880\) no denominador é quem revela isso. Já "\(m\)-trapézios" usa \(m\) subintervalos e \(m+1\) pontos, do jeito que se espera.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="passo">
+        <div class="eyebrow">Item recorrente</div>
+        <h2>Escolher o passo para uma tolerância</h2>
+        <p>É só inverter a cota. Os dois caminhos, lado a lado:</p>
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">Trapézios</span>
+            <div class="eq-block">\[ \frac{M_2(b-a)}{12}h^2\le\varepsilon \;\Rightarrow\; h\le\sqrt{\frac{12\,\varepsilon}{M_2(b-a)}} \]</div>
+            <p>Depois \(m\ge(b-a)/h\), <b>arredondado para cima</b>.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Simpson</span>
+            <div class="eq-block">\[ \frac{M_4(b-a)}{180}h^4\le\varepsilon \;\Rightarrow\; h\le\left(\frac{180\,\varepsilon}{M_4(b-a)}\right)^{1/4} \]</div>
+            <p>Depois \(n\ge(b-a)/h\), para cima <b>e até o próximo par</b>.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <b>Propagação de tolerância:</b> quando a integral não é a resposta final — em T5-2026 a resposta é \(\pi=-2+8I\) — o fator multiplicativo entra na conta. Erro em \(\pi\) de no máximo \(\varepsilon\) significa erro em \(I\) de no máximo \(\varepsilon/8\). Esquecer de dividir por 8 é um erro de 1 ponto que não aparece em nenhuma conta subsequente.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="gauss">
+        <div class="eyebrow">Complemento</div>
+        <h2>Quadratura gaussiana</h2>
+        <p>Newton-Cotes fixa os nós igualmente espaçados e otimiza só os pesos. Se você deixar os <b>nós</b> livres também, há \(2n+2\) parâmetros e dá para ser exato até grau \(2n+1\):</p>
+        <div class="eq-block">
+          \[ \int_{-1}^{1}f(x)\,dx\approx\sum_{i=0}^{n}w_i\,f(x_i),\qquad
+             x_i=\text{zeros do polinômio de Legendre }P_{n+1} \]
+        </div>
+        <p class="dim">Dois pontos de Gauss (\(x=\pm1/\sqrt3\), \(w=1\)) já integram cúbicos exatamente — o mesmo que Simpson com três pontos. De novo os polinômios ortogonais do módulo 03. Não apareceu nas provinhas de 2025 e 2026.</p>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="t5-2026" style="border-left:3px solid var(--amber)">
+        <div class="eyebrow">Provinha resolvida</div>
+        <h2>Provinha 5 · 08 de junho de 2026</h2>
+        <p>A prova mais conceitual das seis: aproximar \(\pi\) por duas expressões que calculam a mesma coisa, e explicar por que só uma delas converge na ordem teórica.</p>
+        <div class="given-box">
+          <span><b>Função:</b> \(f(x)=\sqrt{1-x^2}\)</span>
+          <span><b>(1)</b> \(\pi=-2+8\displaystyle\int_0^{\frac{\sqrt2}{2}}f\,dx\)</span>
+          <span><b>(2)</b> \(\pi=4\displaystyle\int_0^{1}f\,dx\)</span>
+        </div>
+
+        <div class="q-card" style="margin-top:1.4rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item a · 2 pontos</span>Mostre as expressões (1) e (2).</span>
+            <span class="q-prova">T5 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <div class="step-title">A expressão (2) — a fácil</div>
+                <p>\(y=\sqrt{1-x^2}\) com \(x\in[0,1]\) é o quarto de circunferência no primeiro quadrante. A área sob ela é um quarto do disco de raio 1:</p>
+                <div class="eq-block">\[ \int_0^1\sqrt{1-x^2}\,dx=\frac{\pi r^2}{4}=\frac{\pi}{4}\;\Longrightarrow\;\pi=4\int_0^1 f\,dx \]</div>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <div class="step-title">A expressão (1) — decompor a região</div>
+                <p>Integrar só até \(x=\frac{\sqrt2}{2}\) (o ponto a 45°) deixa a região sob a curva, que a figura do enunciado separa em duas partes:</p>
+                <p><b>Triângulo</b> de vértices \((0,0)\), \(\left(\frac{\sqrt2}{2},0\right)\) e \(\left(\frac{\sqrt2}{2},\frac{\sqrt2}{2}\right)\) — a parte vermelha da figura:</p>
+                <div class="eq-block">\[ A_\triangle=\frac12\cdot\frac{\sqrt2}{2}\cdot\frac{\sqrt2}{2}=\frac14 \]</div>
+                <p><b>Setor circular</b> entre os ângulos \(45^\circ\) e \(90^\circ\), de abertura \(\theta=\frac{\pi}{4}\):</p>
+                <div class="eq-block">\[ A_{\text{setor}}=\frac{r^2\theta}{2}=\frac{1}{2}\cdot\frac{\pi}{4}=\frac{\pi}{8} \]</div>
+                <div class="eq-block">
+                  \[ \int_0^{\frac{\sqrt2}{2}}f\,dx=\frac14+\frac{\pi}{8}
+                     \;\Longrightarrow\; 8\int_0^{\frac{\sqrt2}{2}}f\,dx=2+\pi
+                     \;\Longrightarrow\; \pi=-2+8\int_0^{\frac{\sqrt2}{2}}f\,dx \]
+                </div>
+              </div>
+            </div>
+            <div class="q-idea"><b>Por que o professor montou duas expressões:</b> as duas dão \(\pi\), mas a (1) integra num intervalo onde \(f\) é suave, e a (2) vai até \(x=1\), onde a tangente da circunferência é vertical e as derivadas de \(f\) explodem. A prova inteira é a comparação entre essas duas situações.</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item b · 2 pontos</span>A partir de (1), aproxime \(\pi\) por 2-trapézios e 2-Simpson.</span>
+            <span class="q-prova">T5 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <div class="step-title">2-trapézios: 2 subintervalos, \(h=\frac{\sqrt2}{4}=0{,}3535534\)</div>
+                <div class="table-wrap">
+                <table class="ntable">
+                  <thead><tr><th>\(i\)</th><th>\(x_i\)</th><th>\(f(x_i)=\sqrt{1-x_i^2}\)</th><th>peso</th></tr></thead>
+                  <tbody>
+                    <tr><td>0</td><td>0</td><td>1,0000000</td><td>1/2</td></tr>
+                    <tr><td>1</td><td>0,3535534</td><td>0,9354143</td><td>1</td></tr>
+                    <tr><td>2</td><td>0,7071068</td><td>0,7071068</td><td>1/2</td></tr>
+                  </tbody>
+                </table>
+                </div>
+                <div class="eq-block">
+                  \[ T_2=h\left[\tfrac12(1)+0{,}9354143+\tfrac12(0{,}7071068)\right]=0{,}3535534\,(1{,}7889677)=0{,}6324956 \]
+                  \[ \pi\approx-2+8(0{,}6324956)=\mathbf{3{,}0599649} \]
+                </div>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <div class="step-title">2-Simpson: 2 painéis = 4 subintervalos, \(h=\frac{\sqrt2}{8}=0{,}1767767\)</div>
+                <div class="table-wrap">
+                <table class="ntable">
+                  <thead><tr><th>\(i\)</th><th>\(x_i\)</th><th>\(f(x_i)\)</th><th>peso</th></tr></thead>
+                  <tbody>
+                    <tr><td>0</td><td>0</td><td>1,0000000</td><td>1</td></tr>
+                    <tr><td>1</td><td>0,1767767</td><td>0,9842510</td><td>4</td></tr>
+                    <tr><td>2</td><td>0,3535534</td><td>0,9354143</td><td>2</td></tr>
+                    <tr><td>3</td><td>0,5303301</td><td>0,8477912</td><td>4</td></tr>
+                    <tr><td>4</td><td>0,7071068</td><td>0,7071068</td><td>1</td></tr>
+                  </tbody>
+                </table>
+                </div>
+                <div class="eq-block">
+                  \[ S=\frac{h}{3}\bigl[1+4(0{,}9842510+0{,}8477912)+2(0{,}9354143)+0{,}7071068\bigr]=0{,}6426484 \]
+                  \[ \pi\approx-2+8(0{,}6426484)=\mathbf{3{,}1411869} \]
+                </div>
+              </div>
+            </div>
+            <div class="final-answer">
+              2-trapézios: \(\pi\approx3{,}0600\) (erro \(8{,}2\times10^{-2}\)) &nbsp;·&nbsp;
+              2-Simpson: \(\pi\approx3{,}1412\) (erro \(4{,}1\times10^{-4}\))
+            </div>
+            <div class="q-idea"><b>Se você interpretar "2-Simpson" como 3 pontos</b> (apenas 2 subintervalos), sai \(\pi\approx3{,}1371\). Não é absurdo, mas é inconsistente com o \(2880\,m^4\) do formulário, que define \(m\) como número de painéis. Na dúvida, escreva qual convenção está usando — vale mais do que acertar o número por acaso.</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">itens c e d · 2 + 2 pontos</span>Erro máximo admissível na integral de (1) para erro \(\le\varepsilon\) em \(\pi\); e o \(m\) que garante erro \(<10^{-6}\) por \(m\)-trapézios.</span>
+            <span class="q-prova">T5 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">c</span>
+              <div class="step-body">
+                <div class="step-title">Propagar a tolerância</div>
+                <div class="eq-block">
+                  \[ \pi_{\text{aprox}}-\pi=8\left(I_{\text{aprox}}-I\right)
+                     \;\Longrightarrow\;
+                     \bigl|I_{\text{aprox}}-I\bigr|\le\frac{\varepsilon}{8} \]
+                </div>
+                <p class="dim">A constante \(-2\) não entra: ela é exata e não propaga erro.</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">d</span>
+              <div class="step-body">
+                <div class="step-title">Calcular \(M_2\) e inverter a cota</div>
+                <div class="eq-block">
+                  \[ f(x)=(1-x^2)^{1/2},\quad f'(x)=\frac{-x}{\sqrt{1-x^2}},\quad
+                     f''(x)=\frac{-1}{(1-x^2)^{3/2}} \]
+                </div>
+                <p>\(|f''|\) é crescente em \([0,\frac{\sqrt2}{2}]\), então o máximo está no extremo direito:</p>
+                <div class="eq-block">
+                  \[ M_2=\left|f''\!\left(\tfrac{\sqrt2}{2}\right)\right|=\frac{1}{(1-\frac12)^{3/2}}=2^{3/2}=2\sqrt2=2{,}8284271 \]
+                </div>
+                <p>Agora o detalhe elegante — com \(b-a=\frac{\sqrt2}{2}=2^{-1/2}\):</p>
+                <div class="eq-block">
+                  \[ M_2(b-a)^3=2^{3/2}\cdot 2^{-3/2}=1 \quad\text{(exatamente)} \]
+                </div>
+                <div class="eq-block">
+                  \[ \frac{M_2(b-a)^3}{12\,m^2}\le\frac{\varepsilon}{8}
+                     \;\Longleftrightarrow\;
+                     \frac{1}{12\,m^2}\le\frac{10^{-6}}{8}
+                     \;\Longleftrightarrow\;
+                     m^2\ge\frac{8}{12\times10^{-6}}=666\,666{,}67 \]
+                  \[ m\ge 816{,}50 \]
+                </div>
+                <p class="dim">Conferindo com \(m=817\): \(\;8/(12\cdot817^2)=9{,}99\times10^{-7}<10^{-6}\) ✓ &nbsp;(com \(m=816\) daria \(1{,}001\times10^{-6}\), estourando por pouco).</p>
+              </div>
+            </div>
+            <div class="final-answer">\(\left|I_{\text{aprox}}-I\right|\le\varepsilon/8\) &nbsp;·&nbsp; \(m=817\) trapézios</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item e · 2 pontos</span>A tabela mostra erro dividido por ~16 com a expressão (1) e por ~2,8 com a (2), ao dobrar \(m\). Explique por que a ordem teórica aparece num caso e não no outro.</span>
+            <span class="q-prova">T5 · 2026</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <div class="step-title">A cota tem uma hipótese</div>
+                <p>A estimativa \(\;|E|\le\frac{M_4(b-a)^5}{2880\,m^4}\;\) só vale se \(f\in C^4[a,b]\) e \(M_4=\max|f^{(4)}|\) for <b>finito</b>.</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <div class="step-title">Expressão (1): \([0,\frac{\sqrt2}{2}]\) — hipótese satisfeita</div>
+                <p>Nesse intervalo \(1-x^2\ge\frac12>0\), então \(f=(1-x^2)^{1/2}\) é \(C^\infty\) e todas as derivadas são limitadas. A cota vale, e o erro se comporta como \(m^{-4}\): dobrar \(m\) divide por \(2^4=16\). É o que a tabela mostra (15,10 · 15,74 · 15,93 · 15,98 → 16).</p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">3</span>
+              <div class="step-body">
+                <div class="step-title">Expressão (2): \([0,1]\) — hipótese violada no extremo</div>
+                <p>Em \(x=1\) a função tem tangente vertical. Já a primeira derivada explode:</p>
+                <div class="eq-block">
+                  \[ f'(x)=\frac{-x}{\sqrt{1-x^2}}\;\xrightarrow[x\to1^-]{}\;-\infty,\qquad
+                     f''(x)=\frac{-1}{(1-x^2)^{3/2}}\;\xrightarrow[x\to1^-]{}\;-\infty \]
+                </div>
+                <p>Logo \(M_2=M_4=+\infty\) em \([0,1]\): as cotas são vacuamente verdadeiras e não dizem nada. <b>A ordem 4 não é prevista, então não há por que observá-la.</b></p>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">4</span>
+              <div class="step-body">
+                <div class="step-title">E de onde vem o 2,8</div>
+                <p>A razão observada é constante — ou seja, o erro ainda é \(O(m^{-p})\), só que com outro \(p\):</p>
+                <div class="eq-block">
+                  \[ 2^{p}\approx2{,}83\;\Longrightarrow\; p\approx\frac{\ln 2{,}83}{\ln 2}=1{,}50 \]
+                </div>
+                <p>A ordem efetiva é \(3/2\), e ela é governada inteiramente pela singularidade do tipo \(\sqrt{1-x}\) no extremo: perto de \(x=1\) nenhum polinômio aproxima bem a curva, e o erro do último painel domina a soma. Refinar a malha reduz esse erro apenas como \(h^{3/2}\), não como \(h^4\).</p>
+              </div>
+            </div>
+            <div class="final-answer">
+              Com (1), \(f\in C^\infty\) no intervalo fechado ⇒ a cota vale e a ordem 4 aparece (razão 16).<br>
+              Com (2), \(f\notin C^4[0,1]\) — as derivadas explodem em \(x=1\) ⇒ \(M_4=\infty\), a cota não se aplica, e a ordem observada cai para \(\approx1{,}5\) (razão \(2^{1{,}5}=2{,}83\)).
+            </div>
+            <div class="q-idea"><b>A lição que vale para o resto do curso:</b> uma ordem de convergência teórica é uma <em>promessa condicional</em>. Antes de dizer "esse método é \(O(h^4)\)", confira se a função tem as derivadas exigidas em todo o intervalo fechado. O remédio prático, quando não tem, é mudar de variável para remover a singularidade — e a expressão (1) é exatamente isso, feito por geometria.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="t5-2025" style="border-left:3px solid var(--amber)">
+        <div class="eyebrow">Provinha resolvida</div>
+        <h2>Provinha 5 · 08 de junho de 2025</h2>
+        <p>A versão computacional: a mesma integral calculada por trapézios e Simpson com dois refinamentos, cotas de erro em cada caso, e o passo necessário para \(10^{-5}\).</p>
+        <div class="given-box">
+          <span><b>Integral:</b> \(I=\displaystyle\int_0^1 xe^{-x}\,dx\)</span>
+          <span><b>Valor exato:</b> \(1-2e^{-1}=0{,}2642411\)</span>
+        </div>
+        <p class="dim">Derivadas: \(f'=(1-x)e^{-x}\), \(f''=(x-2)e^{-x}\), \(f'''=(3-x)e^{-x}\), \(f^{(4)}=(x-4)e^{-x}\). Em \([0,1]\) todas têm módulo máximo em \(x=0\): \(M_2=2\) e \(M_4=4\).</p>
+
+        <div class="q-card" style="margin-top:1.4rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">itens a e b · 2 + 2 pontos</span>\(I\) por trapézios e Simpson com \(x=0;\,\tfrac12;\,1\), e a estimativa de erro das duas aproximações.</span>
+            <span class="q-prova">T5 · 2025</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="table-wrap">
+            <table class="ntable">
+              <thead><tr><th>\(x_i\)</th><th>0</th><th>0,5</th><th>1</th></tr></thead>
+              <tbody>
+                <tr><td class="txt">\(f(x_i)=x_ie^{-x_i}\)</td><td>0</td><td>0,3032653</td><td>0,3678794</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <div class="eq-block">
+              \[ T_2=\tfrac{h}{2}\bigl[f_0+2f_1+f_2\bigr]=\tfrac{0{,}5}{2}\bigl[0+0{,}6065306+0{,}3678794\bigr]=\mathbf{0{,}2436025} \]
+              \[ S_2=\tfrac{h}{3}\bigl[f_0+4f_1+f_2\bigr]=\tfrac{0{,}5}{3}\bigl[0+1{,}2130613+0{,}3678794\bigr]=\mathbf{0{,}2634901} \]
+            </div>
+            <p>Estimativas de erro, com \(h=0{,}5\), \(b-a=1\):</p>
+            <div class="eq-block">
+              \[ |E_T|\le\frac{M_2}{12}(b-a)h^2=\frac{2}{12}(1)(0{,}25)=0{,}0416667 \]
+              \[ |E_S|\le\frac{M_4}{180}(b-a)h^4=\frac{4}{180}(1)(0{,}0625)=0{,}0013889 \]
+            </div>
+            <div class="table-wrap">
+            <table class="ntable">
+              <thead><tr><th></th><th>aproximação</th><th>erro exato</th><th>cota</th><th>folga</th></tr></thead>
+              <tbody>
+                <tr><td class="txt">Trapézios</td><td>0,2436025</td><td>2,06 × 10⁻²</td><td>4,17 × 10⁻²</td><td>2,0×</td></tr>
+                <tr class="hl"><td class="txt">Simpson</td><td>0,2634901</td><td class="good">7,51 × 10⁻⁴</td><td>1,39 × 10⁻³</td><td>1,8×</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p class="dim">Com os mesmos três pontos, Simpson erra 27 vezes menos. As cotas são honestas: ficam a menos de um fator 2 do erro real.</p>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">itens c e d · 2 + 2 pontos</span>Repita com \(x=0;\,\tfrac14;\,\tfrac12;\,\tfrac34;\,1\), e estime os erros.</span>
+            <span class="q-prova">T5 · 2025</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="table-wrap">
+            <table class="ntable">
+              <thead><tr><th>\(x_i\)</th><th>0</th><th>0,25</th><th>0,5</th><th>0,75</th><th>1</th></tr></thead>
+              <tbody>
+                <tr><td class="txt">\(f(x_i)\)</td><td>0</td><td>0,1947002</td><td>0,3032653</td><td>0,3542749</td><td>0,3678794</td></tr>
+                <tr><td class="txt">peso (trapézios)</td><td>1/2</td><td>1</td><td>1</td><td>1</td><td>1/2</td></tr>
+                <tr><td class="txt">peso (Simpson)</td><td>1</td><td>4</td><td>2</td><td>4</td><td>1</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <div class="eq-block">
+              \[ T_4=0{,}25\left[\tfrac{0}{2}+0{,}1947002+0{,}3032653+0{,}3542749+\tfrac{0{,}3678794}{2}\right]=\mathbf{0{,}2590450} \]
+              \[ S_4=\tfrac{0{,}25}{3}\bigl[0+4(0{,}1947002+0{,}3542749)+2(0{,}3032653)+0{,}3678794\bigr]=\mathbf{0{,}2641925} \]
+            </div>
+            <div class="eq-block">
+              \[ |E_T|\le\frac{2}{12}(1)(0{,}25)^2=0{,}0104167,\qquad
+                 |E_S|\le\frac{4}{180}(1)(0{,}25)^4=8{,}681\times10^{-5} \]
+            </div>
+            <div class="table-wrap">
+            <table class="ntable">
+              <thead><tr><th></th><th>\(h=0{,}5\)</th><th>\(h=0{,}25\)</th><th>razão</th><th>razão teórica</th></tr></thead>
+              <tbody>
+                <tr><td class="txt">erro trapézios</td><td>2,064 × 10⁻²</td><td>5,196 × 10⁻³</td><td class="good">3,97</td><td>\(2^2=4\)</td></tr>
+                <tr><td class="txt">erro Simpson</td><td>7,510 × 10⁻⁴</td><td>4,857 × 10⁻⁵</td><td class="good">15,46</td><td>\(2^4=16\)</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <div class="q-idea"><b>Esta tabela é a resposta do item (e) de 2026, um ano antes.</b> Aqui \(f=xe^{-x}\) é \(C^\infty\) em \([0,1]\), as razões batem com \(4\) e \(16\), e a ordem teórica aparece. Vale a pena montar essa coluna de razões mesmo quando o enunciado não pede: ela confirma de graça que a implementação está certa.</div>
+          </div>
+        </div>
+
+        <div class="q-card" style="margin-top:1rem">
+          <div class="q-head">
+            <span class="q-title"><span class="q-num">item e · 2 pontos</span>Estime o passo \(h\) para que o erro seja inferior a \(10^{-5}\), para trapézios e para Simpson.</span>
+            <span class="q-prova">T5 · 2025</span>
+          </div>
+          <button class="sol-btn" data-open="Ocultar resolução ↑">Ver resolução ↓</button>
+          <div class="proof-block">
+            <div class="solve-step">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <div class="step-title">Trapézios</div>
+                <div class="eq-block">
+                  \[ \frac{2}{12}(1)h^2\le10^{-5}\;\Longleftrightarrow\;h^2\le6\times10^{-5}
+                     \;\Longleftrightarrow\;h\le7{,}746\times10^{-3} \]
+                  \[ m=\frac{1}{h}\ge129{,}10\;\Longrightarrow\;m=130,\qquad h=\tfrac{1}{130}=7{,}692\times10^{-3} \]
+                </div>
+              </div>
+            </div>
+            <div class="solve-step">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <div class="step-title">Simpson</div>
+                <div class="eq-block">
+                  \[ \frac{4}{180}(1)h^4\le10^{-5}\;\Longleftrightarrow\;h^4\le4{,}5\times10^{-4}
+                     \;\Longleftrightarrow\;h\le0{,}1456475 \]
+                  \[ n=\frac{1}{h}\ge6{,}866\;\Longrightarrow\;n=8\ (\text{próximo par}),\qquad h=0{,}125 \]
+                </div>
+              </div>
+            </div>
+            <div class="final-answer">
+              Trapézios: \(h\le7{,}75\times10^{-3}\), ou seja 130 subintervalos.<br>
+              Simpson: \(h\le0{,}146\), ou seja 8 subintervalos.
+            </div>
+            <div class="q-idea"><b>16 vezes menos avaliações de \(f\).</b> Esse é o argumento inteiro a favor de Simpson, e vale a pena escrevê-lo em uma linha depois da conta: para a mesma tolerância, trapézios precisam de 131 avaliações da função e Simpson de 9. Repare também que \(n=7\) satisfaria a desigualdade, mas Simpson composto exige \(n\) par — por isso 8.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="ep">
+        <div class="eyebrow">No EP</div>
+        <h2>As rotinas em Python</h2>
+        <div class="pyblock"><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> <span class="fn">trapezios</span>(f, a, b, m):
+    x = np.linspace(a, b, m+<span class="nu">1</span>); h = (b - a)/m
+    <span class="kw">return</span> h * (f(x).sum() - (f(a) + f(b))/<span class="nu">2</span>)
+
+<span class="kw">def</span> <span class="fn">simpson</span>(f, a, b, n):
+    <span class="kw">if</span> n % <span class="nu">2</span>:
+        <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="st">"Simpson composto exige n par"</span>)
+    x = np.linspace(a, b, n+<span class="nu">1</span>); h = (b - a)/n
+    w = np.ones(n+<span class="nu">1</span>); w[<span class="nu">1</span>:-<span class="nu">1</span>:<span class="nu">2</span>] = <span class="nu">4</span>; w[<span class="nu">2</span>:-<span class="nu">1</span>:<span class="nu">2</span>] = <span class="nu">2</span>   <span class="cm"># padrao 1,4,2,4,...,4,1</span>
+    <span class="kw">return</span> h/<span class="nu">3</span> * (w * f(x)).sum()
+
+<span class="cm"># o estudo de ordem que o EP sempre pede</span>
+<span class="kw">def</span> <span class="fn">ordem</span>(f, a, b, exato, metodo, ms):
+    erros = np.array([<span class="fn">abs</span>(exato - metodo(f, a, b, m)) <span class="kw">for</span> m <span class="kw">in</span> ms])
+    razoes = erros[:-<span class="nu">1</span>] / erros[<span class="nu">1</span>:]           <span class="cm"># ~4 (trapezios) ou ~16 (Simpson)</span>
+    p = np.log2(razoes)                       <span class="cm"># a ordem efetiva observada</span>
+    <span class="kw">return</span> erros, razoes, p
+</div>
+        <div class="callout">
+          <b>Teste de mesa:</b> com <code>f = lambda x: x*np.exp(-x)</code> em \([0,1]\) e exato \(1-2e^{-1}\), <code>ordem(..., trapezios, [2,4,8,16,32])</code> tem de dar \(p\to2\), e com <code>simpson</code>, \(p\to4\). Repita com \(\sqrt{1-x^2}\) em \([0,1]\) e veja \(p\to1{,}5\) — é a provinha de 2026 reproduzida em quatro linhas, e o melhor jeito de entender aquele item.
+        </div>
+      </section>
+
+      <a class="next-module" href="modulo-06.html">
+        <span>
+          <span class="nm-label">Próximo módulo</span>
+          <span class="nm-title">06 · EDOs</span>
+        </span>
+        <span class="nm-arrow">→</span>
+      </a>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> enunciado, formulário e tabela das provinhas T5-2025 e T5-2026</span>
+        <span><i class="k-ext"></i> teoria, deduções e valores numéricos recalculados aqui</span>
+      </div>
+      <p class="foot-note">MAP3122 · Módulo 05 — Integração numérica</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
