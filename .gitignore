@@ -5,3 +5,7 @@ desktop.ini
 .vscode/
 .idea/
 *.swp
+
+# Material do professor: fica só no disco, não vai para o repositório
+# (o site linka para doc/testes/*.pdf e esses links funcionam localmente)
+doc/
