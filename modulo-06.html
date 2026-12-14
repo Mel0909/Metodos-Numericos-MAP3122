@@ -186,7 +186,7 @@ window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]
           <tbody>
             <tr>
               <td class="txt">Euler explícito</td><td>\(1+z\)</td><td class="txt">\(|1+z|\le1\): disco de raio 1 centrado em \(-1\)</td>
-              <td class="txt"><span class="bad">\(0<h\le\dfrac{2}{|\lambda|}\)</span></td>
+              <td class="txt"><span class="bad">\(0&lt;h\le\dfrac{2}{|\lambda|}\)</span></td>
             </tr>
             <tr class="hl">
               <td class="txt">Euler implícito</td><td>\(\dfrac{1}{1-z}\)</td><td class="txt">tudo fora do disco de raio 1 centrado em \(+1\)</td>
@@ -207,7 +207,7 @@ window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]
         <p>Métodos cuja região de estabilidade contém <b>todo</b> o semiplano \(\mathrm{Re}\,z<0\) — como Euler implícito e o trapézio — são chamados <b>A-estáveis</b>. Nenhum método explícito é A-estável.</p>
 
         <div class="callout trap">
-          <b>Estável não quer dizer fiel.</b> Para \(y'=-3y\), \(h=1/2\) dá \(R=1-3(0{,}5)=-0{,}5\): \(|R|<1\), então a solução numérica <b>decai</b> — mas com o sinal alternando a cada passo, enquanto a solução verdadeira é positiva e monótona. Para reproduzir a monotonicidade é preciso \(R>0\), ou seja \(0<h<1/|\lambda|\). A prova de 2026 explora exatamente essa distinção.
+          <b>Estável não quer dizer fiel.</b> Para \(y'=-3y\), \(h=1/2\) dá \(R=1-3(0{,}5)=-0{,}5\): \(|R|<1\), então a solução numérica <b>decai</b> — mas com o sinal alternando a cada passo, enquanto a solução verdadeira é positiva e monótona. Para reproduzir a monotonicidade é preciso \(R>0\), ou seja \(0&lt;h<1/|\lambda|\). A prova de 2026 explora exatamente essa distinção.
         </div>
 
         <h3>Rigidez</h3>
@@ -337,7 +337,7 @@ window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]
                 <div class="eq-block">
                   \[ \frac{|v_{i+1}|}{|v_i|}=|1-\lambda h|<1
                      \;\Longleftrightarrow\; -1<1-\lambda h<1
-                     \;\Longleftrightarrow\; 0<h<\frac{2}{\lambda} \]
+                     \;\Longleftrightarrow\; 0&lt;h<\frac{2}{\lambda} \]
                 </div>
                 <p><b>Euler implícito:</b> \(v_{i+1}=\dfrac{v_i}{1+\lambda h}\), logo</p>
                 <div class="eq-block">
@@ -482,7 +482,7 @@ window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]
               </div>
             </div>
             <div class="final-answer">
-              Explícito: \(0<h\le0{,}4\). &nbsp;·&nbsp; Implícito: qualquer \(h>0\).
+              Explícito: \(0&lt;h\le0{,}4\). &nbsp;·&nbsp; Implícito: qualquer \(h>0\).
             </div>
             <div class="q-idea"><b>Para contextualizar em uma linha:</b> se este \(-5y\) fosse um termo rápido ao lado de outro com \(\lambda=-0{,}01\), o explícito continuaria preso a \(h\le0{,}4\) para integrar até \(t=1000\) — 2500 passos — mesmo que a solução de interesse variasse devagar. É o problema rígido, e a razão pela qual Euler implícito existe.</div>
           </div>
