@@ -191,7 +191,15 @@ body.nav-collapsed .sidebar{
      vertical — sem stretch, a coluna de conteúdo fica mais larga que a tela */
   .app-shell{ flex-direction: column; align-items: stretch; }
   .content-col{ width: 100%; }
-  .sidebar{ position: static; width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+  /* com o eixo vertical, o `flex: 0 0 268px` do desktop vira ALTURA — e
+     flex-basis ganha de height:auto, prendendo o menu em 268px com os
+     últimos itens escondidos num scroll interno. Daí o flex: 0 0 auto. */
+  .sidebar{
+    flex: 0 0 auto;
+    position: static; width: 100%; height: auto;
+    overflow-y: visible;
+    border-right: none; border-bottom: 1px solid var(--line);
+  }
   body.nav-collapsed .sidebar{ display: none; }
   .hero{ grid-template-columns: 1fr; padding-top: 2.2rem; }
 }

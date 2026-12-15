@@ -53,7 +53,15 @@ const EXTRAS = [
     ler:    () => { try { return localStorage.getItem(KEY); } catch(e) { return null; } },
     gravar: v  => { try { localStorage.setItem(KEY, v); } catch(e) {} }
   };
-  if(lembra.ler() === 'off') document.body.classList.add('nav-collapsed');
+  /* No celular o menu começa fechado — aberto, ele empurra o conteúdo para
+     baixo de uma tela inteira de navegação. No desktop começa aberto.
+     Em qualquer um dos dois, a escolha do usuário manda. */
+  const estado = lembra.ler();
+  const estreito = window.matchMedia('(max-width: 900px)').matches;
+  if(estado === 'off' || (estado === null && estreito)){
+    document.body.classList.add('nav-collapsed');
+  }
+  btn.setAttribute('aria-expanded', String(!document.body.classList.contains('nav-collapsed')));
   btn.addEventListener('click', () => {
     const off = document.body.classList.toggle('nav-collapsed');
     btn.setAttribute('aria-expanded', String(!off));
