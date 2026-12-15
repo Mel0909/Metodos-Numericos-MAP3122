@@ -186,21 +186,49 @@ body.nav-collapsed .sidebar{
 .hero-meta b{ color: var(--ink-dim); font-weight: 600; margin-right: 0.35rem; }
 .hero-visual{ min-width: 0; }
 
+/* cortina da gaveta: só existe no celular */
+.nav-backdrop{ display: none; }
+
 @media (max-width: 900px){
   /* align-items: flex-start encolhe as colunas ao conteúdo quando o eixo vira
      vertical — sem stretch, a coluna de conteúdo fica mais larga que a tela */
   .app-shell{ flex-direction: column; align-items: stretch; }
   .content-col{ width: 100%; }
-  /* com o eixo vertical, o `flex: 0 0 268px` do desktop vira ALTURA — e
-     flex-basis ganha de height:auto, prendendo o menu em 268px com os
-     últimos itens escondidos num scroll interno. Daí o flex: 0 0 auto. */
+
+  /* O menu vira uma GAVETA: entra pela esquerda por cima do conteúdo, em vez
+     de empilhar acima dele. Vê-se o menu ou o conteúdo, nunca os dois pela
+     metade. Fechada é o padrão do CSS — assim não pisca antes do script
+     rodar, já que ele carrega no fim do body. */
   .sidebar{
     flex: 0 0 auto;
-    position: static; width: 100%; height: auto;
-    overflow-y: visible;
-    border-right: none; border-bottom: 1px solid var(--line);
+    position: fixed; top: 0; left: 0;
+    width: min(84vw, 320px);
+    height: 100vh; height: 100dvh;
+    overflow-y: auto;
+    padding: 2rem 1.4rem;
+    opacity: 1; pointer-events: auto;
+    border-right: 1px solid var(--line-strong);
+    border-bottom: none;
+    box-shadow: 0 0 40px rgba(0,0,0,.55);
+    transform: translateX(-100%);
+    z-index: 60;
   }
-  body.nav-collapsed .sidebar{ display: none; }
+  body.nav-aberto .sidebar{ transform: translateX(0); }
+  body.js-pronto .sidebar{ transition: transform .22s ease; }
+
+  .nav-backdrop{
+    display: block;
+    position: fixed; inset: 0;
+    background: rgba(5, 6, 10, 0.62);
+    z-index: 55;
+    opacity: 0; pointer-events: none;
+    transition: opacity .22s ease;
+  }
+  body.nav-aberto .nav-backdrop{ opacity: 1; pointer-events: auto; }
+
+  /* com a gaveta aberta, a página atrás não rola junto */
+  body.nav-aberto{ overflow: hidden; }
+
   .hero{ grid-template-columns: 1fr; padding-top: 2.2rem; }
 }
 

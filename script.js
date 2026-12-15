@@ -53,20 +53,50 @@ const EXTRAS = [
     ler:    () => { try { return localStorage.getItem(KEY); } catch(e) { return null; } },
     gravar: v  => { try { localStorage.setItem(KEY, v); } catch(e) {} }
   };
-  /* No celular o menu começa fechado — aberto, ele empurra o conteúdo para
-     baixo de uma tela inteira de navegação. No desktop começa aberto.
-     Em qualquer um dos dois, a escolha do usuário manda. */
-  const estado = lembra.ler();
-  const estreito = window.matchMedia('(max-width: 900px)').matches;
-  if(estado === 'off' || (estado === null && estreito)){
-    document.body.classList.add('nav-collapsed');
+  const corpo = document.body;
+  const mq = window.matchMedia('(max-width: 900px)');
+
+  /* Celular: gaveta por cima do conteúdo, comandada por .nav-aberto, sempre
+     fechada ao abrir a página — ela tapa a tela, reabrir sozinha a cada
+     navegação atrapalharia. Desktop: coluna fixa, comandada por
+     .nav-collapsed, e aí sim a escolha é lembrada. */
+  const cortina = document.createElement('div');
+  cortina.className = 'nav-backdrop';
+  cortina.setAttribute('aria-hidden', 'true');
+  corpo.appendChild(cortina);
+
+  const aberto = () => mq.matches
+    ? corpo.classList.contains('nav-aberto')
+    : !corpo.classList.contains('nav-collapsed');
+
+  const marca = () => btn.setAttribute('aria-expanded', String(aberto()));
+
+  function sincroniza(){
+    corpo.classList.remove('nav-aberto');
+    if(mq.matches) corpo.classList.remove('nav-collapsed');
+    else corpo.classList.toggle('nav-collapsed', lembra.ler() === 'off');
+    marca();
   }
-  btn.setAttribute('aria-expanded', String(!document.body.classList.contains('nav-collapsed')));
+  sincroniza();
+  mq.addEventListener('change', sincroniza);
+
+  const fecha = () => { corpo.classList.remove('nav-aberto'); marca(); };
+
   btn.addEventListener('click', () => {
-    const off = document.body.classList.toggle('nav-collapsed');
-    btn.setAttribute('aria-expanded', String(!off));
-    lembra.gravar(off ? 'off' : 'on');
+    if(mq.matches){
+      corpo.classList.toggle('nav-aberto');
+    }else{
+      lembra.gravar(corpo.classList.toggle('nav-collapsed') ? 'off' : 'on');
+    }
+    marca();
   });
+
+  cortina.addEventListener('click', fecha);
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') fecha(); });
+
+  /* a transição só entra depois do estado inicial, para não deslizar sozinha
+     no primeiro quadro */
+  requestAnimationFrame(() => corpo.classList.add('js-pronto'));
 })();
 
 /* ---------- blocos retráteis (demonstrações e resoluções) ---------- */
